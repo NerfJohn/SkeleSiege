@@ -1,0 +1,7 @@
+{
+  "pack": {
+    "description": "SkeleSiege - arena map maker",
+    "min_format": 129,
+    "max_format": 999
+  }
+}
