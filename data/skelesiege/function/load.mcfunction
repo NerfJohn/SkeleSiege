@@ -1,6 +1,6 @@
 # Runs on /reload and world load.
 scoreboard objectives add skelesiege dummy
-scoreboard players set #10 skelesiege 10
+# (#12 = library columns and cell spacing)
 scoreboard players set #12 skelesiege 12
 execute unless score #next skelesiege matches -2147483648.. run scoreboard players set #next skelesiege 0
 
@@ -17,6 +17,6 @@ execute unless data storage skelesiege:pieces free run data modify storage skele
 # Keep the arena, editor and piece library loaded so fills/clones always work.
 forceload add -16 -16 79 15
 forceload add 9984 -16 10015 15
-forceload add 20000 0 20127 127
+forceload add 20000 0 20143 143
 
-tellraw @a [{"text":"[SkeleSiege] ","color":"gold"},{"text":"Loaded. Run ","color":"gray"},{"text":"/function skelesiege:help","color":"yellow"},{"text":" for commands.","color":"gray"}]
+tellraw @a ["",{"text":"<","color":"gray"},{"text":"SkeleSiege","color":"red"},{"text":"> ","color":"gray"},{"text":"Loaded. Run ","color":"gray"},{"text":"/function skelesiege:help","color":"yellow"},{"text":" for commands.","color":"gray"}]

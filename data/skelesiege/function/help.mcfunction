@@ -1,4 +1,4 @@
-tellraw @s {"text":"=== SkeleSiege map maker ===","color":"gold"}
+tellraw @s ["",{"text":"<","color":"gray"},{"text":"SkeleSiege","color":"red"},{"text":"> ","color":"gray"},{"text":"Map maker commands","color":"gold"}]
 tellraw @s {"text":"/function skelesiege:editor/new {type:\"mid\"}  - new piece (head|mid|tail) in the editor","color":"gray"}
 tellraw @s {"text":"/function skelesiege:editor/load {type:\"mid\",name:\"x\"}  - load a saved piece into the editor","color":"gray"}
 tellraw @s {"text":"/function skelesiege:editor/check  - check the obsidian path","color":"gray"}
