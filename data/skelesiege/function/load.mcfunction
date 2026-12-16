@@ -1,22 +1,39 @@
 # Runs on /reload and world load.
 scoreboard objectives add skelesiege dummy
-# (#12 = library columns and cell spacing)
+# Constants: #12 = library z spacing, #19 = library layer (y) spacing.
 scoreboard players set #12 skelesiege 12
-execute unless score #next skelesiege matches -2147483648.. run scoreboard players set #next skelesiege 0
+scoreboard players set #19 skelesiege 19
 
-# Per-type editor geometry. x1..x2 is the saved volume (head/tail include their 9th wall column).
-# sizeX = x2 - x1 + 1.
-data modify storage skelesiege:data types set value [{id:"head",x1:9999,x2:10007,sizeX:9},{id:"mid",x1:10000,x2:10007,sizeX:8},{id:"tail",x1:10000,x2:10008,sizeX:9}]
+# Editor geometry per type. Interior always starts at x=10000 (map x=0); ix2 = last interior column.
+# x1..x2 is the saved volume (end walls included). sizeX = x2 - x1 + 1. len = interior length.
+# fixedStart: entry obsidian must be at (10000,-57,0); otherwise the start is detected anywhere at x=10000.
+# fixedExit: path must reach (ix2,-57,0); otherwise it may end anywhere.
+data modify storage skelesiege:data types set value []
+data modify storage skelesiege:data types append value {id:"head",lib:"pieces",len:8,x1:9999,x2:10007,ix2:10007,sizeX:9,wallLo:1b,wallHi:0b,fixedStart:0b,fixedExit:1b,hint:"Head: one start obsidian anywhere in the first column (x=10000, any y/z). The path must reach the exit at 10007 -57 0."}
+data modify storage skelesiege:data types append value {id:"mid",lib:"pieces",len:16,x1:10000,x2:10015,ix2:10015,sizeX:16,wallLo:0b,wallHi:0b,fixedStart:1b,fixedExit:1b,hint:"Mid: the path must run from 10000 -57 0 to 10015 -57 0."}
+data modify storage skelesiege:data types append value {id:"tail",lib:"pieces",len:8,x1:10000,x2:10008,ix2:10007,sizeX:9,wallLo:0b,wallHi:1b,fixedStart:1b,fixedExit:0b,hint:"Tail: the path must start at 10000 -57 0 and can end anywhere."}
+data modify storage skelesiege:data types append value {id:"preset",lib:"presets",len:32,x1:9999,x2:10032,ix2:10031,sizeX:34,wallLo:1b,wallHi:1b,fixedStart:0b,fixedExit:0b,hint:"Preset (32): one start obsidian anywhere in the first column (x=10000, any y/z). Interior x 10000..10031. The path can end anywhere."}
+data modify storage skelesiege:data types append value {id:"preset",lib:"presets",len:48,x1:9999,x2:10048,ix2:10047,sizeX:50,wallLo:1b,wallHi:1b,fixedStart:0b,fixedExit:0b,hint:"Preset (48): one start obsidian anywhere in the first column (x=10000, any y/z). Interior x 10000..10047. The path can end anywhere."}
+data modify storage skelesiege:data types append value {id:"preset",lib:"presets",len:64,x1:9999,x2:10064,ix2:10063,sizeX:66,wallLo:1b,wallHi:1b,fixedStart:0b,fixedExit:0b,hint:"Preset (64): one start obsidian anywhere in the first column (x=10000, any y/z). Interior x 10000..10063. The path can end anywhere."}
+data modify storage skelesiege:data types append value {id:"preset",lib:"presets",len:80,x1:9999,x2:10080,ix2:10079,sizeX:82,wallLo:1b,wallHi:1b,fixedStart:0b,fixedExit:0b,hint:"Preset (80): one start obsidian anywhere in the first column (x=10000, any y/z). Interior x 10000..10079. The path can end anywhere."}
+data modify storage skelesiege:data types append value {id:"preset",lib:"presets",len:96,x1:9999,x2:10096,ix2:10095,sizeX:98,wallLo:1b,wallHi:1b,fixedStart:0b,fixedExit:0b,hint:"Preset (96): one start obsidian anywhere in the first column (x=10000, any y/z). Interior x 10000..10095. The path can end anywhere."}
+data modify storage skelesiege:data typelib set value {head:"pieces",mid:"pieces",tail:"pieces",preset:"presets"}
 
-# Piece pool (persists in the world save).
+# Library layout: slot -> column (x, spacing dx), row (z, spacing 12), layer (y, spacing 19 from y=-63).
+data modify storage skelesiege:data libcfg set value {pieces:{cols:8,rows:2,bx:20001,bz:1,dx:18,cap:320},presets:{cols:1,rows:4,bx:30001,bz:1,dx:100,cap:80}}
+
+# Saved maps (persist in the world save).
 execute unless data storage skelesiege:pieces head run data modify storage skelesiege:pieces head set value []
 execute unless data storage skelesiege:pieces mid run data modify storage skelesiege:pieces mid set value []
 execute unless data storage skelesiege:pieces tail run data modify storage skelesiege:pieces tail set value []
-execute unless data storage skelesiege:pieces free run data modify storage skelesiege:pieces free set value []
+execute unless data storage skelesiege:pieces preset run data modify storage skelesiege:pieces preset set value []
+execute unless data storage skelesiege:pieces lib.pieces run data modify storage skelesiege:pieces lib.pieces set value {next:0,free:[]}
+execute unless data storage skelesiege:pieces lib.presets run data modify storage skelesiege:pieces lib.presets set value {next:0,free:[]}
 
-# Keep the arena, editor and piece library loaded so fills/clones always work.
-forceload add -16 -16 79 15
-forceload add 9984 -16 10015 15
-forceload add 20000 0 20143 143
+# Keep the arena, editor and both libraries loaded so fills/clones always work.
+forceload add -16 -16 111 15
+forceload add 9984 -16 10111 15
+forceload add 20000 0 20143 24
+forceload add 30000 0 30099 48
 
 tellraw @a ["",{"text":"<","color":"gray"},{"text":"SkeleSiege","color":"red"},{"text":"> ","color":"gray"},{"text":"Loaded. Run ","color":"gray"},{"text":"/function skelesiege:help","color":"yellow"},{"text":" for commands.","color":"gray"}]

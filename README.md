@@ -162,31 +162,53 @@
 
 
 ## Usage (Step 1 datapack)
-Targets Minecraft Java 26.4+ (`pack.mcmeta` min_format 129). Copy or clone this folder into `<world>/datapacks/`, then `/reload`.
+Targets Minecraft Java 26.4+ (`pack.mcmeta` min_format 129). Copy or clone this folder into `<world>/datapacks/`, then `/reload`. Assumes a fresh world (library layout changed from the 8-block-mid version).
 
 | Command | What it does |
 |---|---|
 | `/function skelesiege:help` | List commands |
 | `/function skelesiege:editor/new {type:"mid"}` | Fresh `head`/`mid`/`tail` piece with default terrain in the editor (x≈10000), teleports you there |
-| `/function skelesiege:editor/load {type:"mid",name:"bridge"}` | Load a saved piece into the editor |
-| `/function skelesiege:editor/check` | Run the obsidian path check |
+| `/function skelesiege:editor/new_preset {length:64}` | Fresh whole-map preset, interior length 32, 48, 64, 80 or 96 |
+| `/function skelesiege:editor/load {type:"mid",name:"bridge"}` | Load a saved `head`/`mid`/`tail`/`preset` into the editor |
+| `/function skelesiege:editor/check` | Run the obsidian path check (also reports how far the path reaches) |
 | `/function skelesiege:editor/save {name:"bridge"}` | Check, then save (same name overwrites) |
 | `/function skelesiege:editor/force_save {name:"bridge"}` | Save without the check |
-| `/function skelesiege:pieces/list` | Show the piece pool |
-| `/function skelesiege:pieces/remove {type:"mid",name:"bridge"}` | Remove a piece from the pool |
-| `/function skelesiege:map/generate_byok` | Random arena from the pool (default sections where a type has none) |
+| `/function skelesiege:pieces/list` | Show saved pieces and presets |
+| `/function skelesiege:pieces/remove {type:"mid",name:"bridge"}` | Remove a piece or preset |
+| `/function skelesiege:map/generate_random {mids:3}` | Random arena: head + 1-5 random mids + tail (default sections where a type has none) |
+| `/function skelesiege:map/generate_preset {name:"canyon"}` | Generate a saved preset as the arena |
+| `/function skelesiege:map/generate_preset_random` | Generate a random saved preset |
 | `/function skelesiege:map/clear` | Wipe the arena |
 
+### Sizes
+- Head and tail: 8 interior columns + their end wall. Mids: 16 columns.
+- Random arena interior = 16 + 16 x mids (32-96). Presets: 32, 48, 64, 80 or 96, with both end walls.
+- Interior is 9 wide (z -4..4) and 16 tall (y -63..-48), inside walls at z=±5, glass ceiling y=-47, bedrock floor y=-64.
+
+### Path rules
+- Each step moves x+1 and changes at most one of y or z by 1.
+- The map's first obsidian is always in its first interior column (map x=0) at any y/z. Exactly one obsidian is allowed in that column; it is found automatically, and the origin armor stand (tag `skelesiege_origin`) stands on it. Its position is saved in `storage skelesiege:data arena.start`.
+- The last obsidian has no fixed position.
+- Pieces line up at fixed "open ends", y=-57, z=0:
+
+| Type | Start (first column) | End (last column) | Check passes when |
+|---|---|---|---|
+| head | anywhere (detected) | 7 -57 0 (local) | path joins start to exit |
+| mid | 0 -57 0 (local) | 15 -57 0 (local) | path joins entry to exit |
+| tail | 0 -57 0 (local) | anywhere | entry obsidian exists |
+| preset | anywhere (detected) | anywhere | start obsidian exists |
+
+- In the editor the first interior column is x=10000. The check always reports the furthest column the path reaches.
+
 ### Coordinates
-- Arena: x -1..64, y -64..-47, z -5..5. Bedrock floor y=-64, glass ceiling y=-47, path height y=-57.
-- Head = x -1..7 (x=-1 is the end wall), mids = 8..15, 16..23, ... 48..55, tail = 56..64 (x=64 is the end wall).
-- Every piece's path starts and ends with obsidian at y=-57, z=0 (editor: x=10000 and x=10007).
-- Path rule: each step moves x+1, and changes at most one of y or z by 1.
-- Saved pieces include their side walls (z=±5) and ceiling (y=-47), plus the end wall for head/tail, so glass can be swapped for custom blocks. Generation only adds the bedrock floor.
-- Origin armor stand (tag `skelesiege_origin`) stands on the obsidian at x=0, z=0.
+- Arena: head wall x=-1, interior x 0..L-1, end wall x=L (L = interior length). Mids of a random arena start at x=8, 24, 40, 56, 72. Arena info (length, start, preset name) is in `storage skelesiege:data arena`.
+- Editor: x 9999..10096 at most (head/preset wall at 9999, interior from 10000).
+- Libraries (stored in the world, force-loaded, every piece sealed in barrier):
+  - head/mid/tail: x 20000..20143, z 0..24, 8 x 2 cells stacked 20 high (320 slots).
+  - presets: x 30000..30099, z 0..48, 1 x 4 cells stacked 20 high (80 slots).
 
 ### Notes
-- Pieces are stored **in the world**, in a library at x 20000..20143, z 0..143, y -63..-47 (144 slots), with names in `storage skelesiege:pieces`. Structure-block saves triggered by redstone only save to memory in Java, so a datapack can't write `.nbt` files reliably. To share pieces, share the world.
-- The arena, editor and library chunks are force-loaded.
-- Piece names: stick to lowercase letters, digits, `_` and `-`. Avoid quotes.
-- The path check temporarily uses `structure_void` as a marker, so don't build with structure voids anywhere in a piece. Obsidian in the walls or ceiling is ignored by the check.
+- Pieces live **in the world**, with names and slots in `storage skelesiege:pieces`. Structure-block saves triggered by redstone only save to memory in Java, so a datapack can't write `.nbt` files reliably. To share pieces, share the world.
+- Saved pieces include their side walls and ceiling (plus end walls for head/tail/preset), so glass can be swapped for custom blocks. Generation only adds the bedrock floor.
+- Names: stick to lowercase letters, digits, `_` and `-`. Avoid quotes.
+- The path check and start detection temporarily use `structure_void` as a marker, so don't build with structure voids anywhere in a piece. Obsidian in the walls or ceiling is ignored.
