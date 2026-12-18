@@ -1,0 +1,72 @@
+{
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:suspicious_stew",
+          "modifier": {
+            "components": {
+              "minecraft:custom_name": {
+                "text": "Middling Stew",
+                "color": "aqua",
+                "italic": false,
+                "bold": false
+              },
+              "minecraft:lore": [
+                {
+                  "text": "> Eat: Start round",
+                  "color": "dark_purple",
+                  "italic": false
+                },
+                {
+                  "text": "> Hold: +1 Regen",
+                  "color": "dark_purple",
+                  "italic": false
+                }
+              ],
+              "minecraft:custom_data": {
+                "skelesiege": {
+                  "item": "middling_stew",
+                  "tool": false
+                }
+              },
+              "minecraft:can_break": {
+                "blocks": "#skelesiege:can_destroy"
+              },
+              "minecraft:can_place_on": {
+                "blocks": "#skelesiege:can_place_on"
+              },
+              "minecraft:tooltip_display": {
+                "hidden_components": [
+                  "minecraft:attribute_modifiers",
+                  "minecraft:enchantments",
+                  "minecraft:can_break",
+                  "minecraft:can_place_on"
+                ]
+              },
+              "minecraft:attribute_modifiers": [
+                {
+                  "type": "minecraft:attack_speed",
+                  "id": "skelesiege:fast_attack",
+                  "amount": 1020.0,
+                  "operation": "add_value",
+                  "slot": "mainhand"
+                }
+              ],
+              "minecraft:food": {
+                "nutrition": 0,
+                "saturation": 0.0,
+                "can_always_eat": true
+              },
+              "minecraft:suspicious_stew_effects": [],
+              "!minecraft:use_remainder": {}
+            },
+            "type": "minecraft:set_components"
+          }
+        }
+      ]
+    }
+  ]
+}

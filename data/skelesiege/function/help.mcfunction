@@ -1,4 +1,4 @@
-tellraw @s ["",{"text":"<","color":"gray"},{"text":"SkeleSiege","color":"red"},{"text":"> ","color":"gray"},{"text":"Map maker commands","color":"gold"}]
+tellraw @s ["",{"text":"<","color":"gray"},{"text":"SkeleSiege","color":"red"},{"text":"> ","color":"gray"},{"text":"Commands","color":"gold"}]
 tellraw @s {"text":"/function skelesiege:editor/new {type:\"mid\"}  - new head|mid|tail piece in the editor","color":"gray"}
 tellraw @s {"text":"/function skelesiege:editor/new_preset {length:64}  - new whole-map preset (32|48|64|80|96)","color":"gray"}
 tellraw @s {"text":"/function skelesiege:editor/load {type:\"mid\",name:\"x\"}  - load a saved head|mid|tail|preset","color":"gray"}
@@ -11,3 +11,5 @@ tellraw @s {"text":"/function skelesiege:map/generate_random {mids:3}  - random 
 tellraw @s {"text":"/function skelesiege:map/generate_preset {name:\"x\"}  - preset as the arena","color":"gray"}
 tellraw @s {"text":"/function skelesiege:map/generate_preset_random  - random preset as the arena","color":"gray"}
 tellraw @s {"text":"/function skelesiege:map/clear  - wipe the arena","color":"gray"}
+tellraw @s {"text":"/function skelesiege:player/set_state {player:\"@s\",state:\"alive\"}  - set alive|dead|lobby","color":"gray"}
+tellraw @s {"text":"/function skelesiege:item/give {id:\"sturdy_pickaxe\"}  - sturdy_pickaxe|sharp_axe|solid_shovel|middling_stew","color":"gray"}

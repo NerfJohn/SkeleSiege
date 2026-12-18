@@ -146,22 +146,89 @@
         - happens when all living players die
         - transition from current state to lobby
         - player deaths while in "lobby" mode do not count
-- Support: Maps
-    - map = bedrock/black glass tube with obsidian path for advancing
-    - map height map to allow ~6 blocks up or down with at least 3 left over for space (16 spaces- +2 for roof/floor)
-        - maps are 9 blocks wide (11 with walls)
-        - lengths of 32-96 block maps (16 block chunks, +2 for walls)
-        - options of pre-made maps or "randomized" map
-            - randomized map has 8 block head, 8 block tail, and 1-5 mid sections
-            - randomized map allows mid-section count selection
-        - mapmaking support
-            - funcs to add/edit/remove from random map piece library
-            - funcs to add/edit/remove from pre-made library
-                (new includes choosing a length- 32-96 internal length in 16 block chunks)
-            - funcs to generate random map or generate preset as arena
 
+## Next Feature(s)
+- Player State
+    - players can be in state ALIVE, DEAD, or LOBBY
+    - command to set a player's state
+- Crafting
+    - noteblock = simple crafting table (for ALIVE players)
+    - on clicking, will attempt to give/repair player tools and stew (see outlined items)
+        - doesn't have pick/axe/shovel/stew? Replace respectively
+        - pick/axe/shovel not at full durability? replace with undamaged version in place
+- Items (each item has command to get it directly)
+    - Tools (aqua w/o italics/bold, purple lore)
+        - Sturdy Pickaxe
+            - iron pickaxe
+            - +2 attack mainhand (3 attak total)
+            - 100% knockback resistance mainhand
+            - knockback I (no glint)
+            - breakable, standard durability (251 uses)
+            - lore (see below- lines begin with '>')
+                - \> N-Block: Craft Hearty Armor
+                - \> Hold: +1 Dmg, KB-Return (KB-Resist + KB-I)
+        - Sharp Axe
+            - iron axe
+            - +2 attack mainhand (3 attak total)
+            - breakable, standard durability (251 uses)
+            - lore (see below- lines begin with '>')
+                - \> N-Block: Craft Kazie Potion
+                - \> Hold: +1 Dmg, Dmg Enhance (+1 Dmg w/ Strength Buff)
+        - Solid Shovel
+            - iron shovel
+            - +2 attack mainhand (3 attak total)
+            - breakable, standard durability (251 uses)
+            - lore (see below- lines begin with '>')
+                - \> N-Block: Craft Wall III
+                - \> Hold: +1 Dmg
+        - Middling Stew
+            - suspicious stew
+            - can eat regardless of hunger, no effect on eating
+            - bowl (and item overall) should be taken upon eating
+            - lore (see below- lines begin with '>')
+                - \> Eat: Start round
+                - \> Hold: +1 Regen
 
-## Usage (Step 1 datapack)
+## Gameplay
+Install and `/reload` the same way as the map maker below. `/function skelesiege:help` lists every command.
+
+| Command | What it does |
+|---|---|
+| `/function skelesiege:player/set_state {player:"Steve",state:"alive"}` | Set a player's state: `alive`, `dead` or `lobby`. `player` is a name or selector (`@s`, `@a`, ...) |
+| `/function skelesiege:item/give {id:"sturdy_pickaxe"}` | Give yourself an item: `sturdy_pickaxe`, `sharp_axe`, `solid_shovel`, `middling_stew` |
+
+### Player state
+- Stored in scoreboard `skelesiege.state`: `0` (or no score) = LOBBY, `1` = ALIVE, `2` = DEAD. Select with e.g. `@a[scores={skelesiege.state=1}]`.
+- Setting a state changes only the score. Gamemode, teleports, etc. are not touched yet.
+
+### Noteblock crafting
+- An ALIVE player right-clicking a note block gets:
+  - any missing Sturdy Pickaxe / Sharp Axe / Solid Shovel / Middling Stew (inventory, hotbar and offhand are checked);
+  - every damaged kit tool repaired to full durability in the slot it's in.
+- Sounds, heard only by the receiving player, in the note block sound category (`record`) at volume 1 (minVolume 1):
+  - a tool (pickaxe/axe/shovel) was given or repaired: `item.trident.throw`;
+  - the stew was given: `item.bucket.fill_fish` at pitch 2.0.
+- Right-click only (left-click can't be detected without polling). Sneak-clicking with an item in hand doesn't use the block, so it doesn't count. The click also tunes the note block as normal.
+- Detected by advancement `skelesiege:craft/noteblock_use` (`any_block_use` trigger), so nothing runs between clicks.
+
+### Items
+- Defined once each as a loot table, `skelesiege:item/<id>`, used by both `item/give` and the noteblock.
+- Name in aqua (not bold or italic), lore in purple. Every item is tagged `custom_data {skelesiege:{item:"<id>", tool:1b|0b}}`.
+- All items attack fast in the mainhand (attack speed 1024, so there's no cooldown and spam-clicking does full damage, like pre-1.9).
+- Tools are iron with vanilla durability (251 uses), +2 attack in mainhand (3 total), and can break `#skelesiege:can_destroy`.
+- The pickaxe also has +1 knockback resistance in mainhand and Knockback I without glint.
+- The stew can be eaten any time, gives no food or effects, and leaves no bowl.
+- The tooltip hides attributes, enchantments and the break/place block lists. The lore describes the item instead.
+- The lore's "Hold" effects beyond the attributes (axe's Dmg Enhance, stew's +1 Regen) and the "N-Block"/"Eat" actions aren't implemented yet.
+
+### Block lists
+- Edit the lists as structures: `data/skelesiege/structure/lists/can_destroy_can_place_on.nbt` and `can_place_on.nbt`. Load one in-game with `/place template skelesiege:lists/can_place_on`, edit it, then save it again with a structure block. Only the blocks in the structure's palette matter; block states are ignored.
+- Then run `python tools/gen_block_tags.py` to regenerate the tags:
+  - `#skelesiege:can_destroy`: the blocks in `can_destroy_can_place_on`, i.e. blocks that can be broken and placed on.
+  - `#skelesiege:can_place_on`: `#skelesiege:can_destroy` plus the blocks in `can_place_on`.
+- Items use them as `can_break={blocks:"#skelesiege:can_destroy"}` / `can_place_on={blocks:"#skelesiege:can_place_on"}`.
+
+## Support: Map Maker
 Targets Minecraft Java 26.4+ (`pack.mcmeta` min_format 129). Copy or clone this folder into `<world>/datapacks/`, then `/reload`. Assumes a fresh world (library layout changed from the 8-block-mid version).
 
 | Command | What it does |

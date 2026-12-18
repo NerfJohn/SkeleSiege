@@ -1,0 +1,31 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:andesite",
+    "minecraft:birch_log",
+    "minecraft:black_wool",
+    "minecraft:calcite",
+    "minecraft:dark_oak_fence",
+    "minecraft:dark_oak_stairs",
+    "minecraft:glowstone",
+    "minecraft:gold_ore",
+    "minecraft:gravel",
+    "minecraft:gray_wool",
+    "minecraft:iron_block",
+    "minecraft:jungle_planks",
+    "minecraft:light_gray_concrete_powder",
+    "minecraft:oak_hanging_sign",
+    "minecraft:oak_log",
+    "minecraft:oak_planks",
+    "minecraft:oak_sign",
+    "minecraft:oak_wall_hanging_sign",
+    "minecraft:oak_wall_sign",
+    "minecraft:polished_andesite",
+    "minecraft:quartz_block",
+    "minecraft:red_wool",
+    "minecraft:spruce_log",
+    "minecraft:spruce_planks",
+    "minecraft:torch",
+    "minecraft:wall_torch"
+  ]
+}

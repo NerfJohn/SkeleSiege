@@ -4,6 +4,12 @@ scoreboard objectives add skelesiege dummy
 scoreboard players set #12 skelesiege 12
 scoreboard players set #19 skelesiege 19
 
+# Player state: 0 (or unset) = LOBBY, 1 = ALIVE, 2 = DEAD. Set with skelesiege:player/set_state.
+scoreboard objectives add skelesiege.state dummy
+data modify storage skelesiege:data states set value {lobby:0,alive:1,dead:2}
+# Item ids accepted by skelesiege:item/give (each has a loot table at skelesiege:item/<id>).
+data modify storage skelesiege:data items set value {sturdy_pickaxe:1b,sharp_axe:1b,solid_shovel:1b,middling_stew:1b}
+
 # Editor geometry per type. Interior always starts at x=10000 (map x=0); ix2 = last interior column.
 # x1..x2 is the saved volume (end walls included). sizeX = x2 - x1 + 1. len = interior length.
 # fixedStart: entry obsidian must be at (10000,-57,0); otherwise the start is detected anywhere at x=10000.

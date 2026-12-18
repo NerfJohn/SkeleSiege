@@ -1,0 +1,18 @@
+{
+  "replace": false,
+  "values": [
+    "#skelesiege:can_destroy",
+    "minecraft:bedrock",
+    "minecraft:coarse_dirt",
+    "minecraft:cobblestone",
+    "minecraft:cracked_stone_bricks",
+    "minecraft:dirt",
+    "minecraft:glass",
+    "minecraft:grass_block",
+    "minecraft:lapis_block",
+    "minecraft:note_block",
+    "minecraft:obsidian",
+    "minecraft:stone",
+    "minecraft:stone_bricks"
+  ]
+}

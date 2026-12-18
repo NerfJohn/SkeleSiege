@@ -1,0 +1,83 @@
+{
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:iron_pickaxe",
+          "modifier": {
+            "components": {
+              "minecraft:custom_name": {
+                "text": "Sturdy Pickaxe",
+                "color": "aqua",
+                "italic": false,
+                "bold": false
+              },
+              "minecraft:lore": [
+                {
+                  "text": "> N-Block: Craft Hearty Armor",
+                  "color": "dark_purple",
+                  "italic": false
+                },
+                {
+                  "text": "> Hold: +1 Dmg, KB-Return (KB-Resist + KB-I)",
+                  "color": "dark_purple",
+                  "italic": false
+                }
+              ],
+              "minecraft:custom_data": {
+                "skelesiege": {
+                  "item": "sturdy_pickaxe",
+                  "tool": true
+                }
+              },
+              "minecraft:can_break": {
+                "blocks": "#skelesiege:can_destroy"
+              },
+              "minecraft:can_place_on": {
+                "blocks": "#skelesiege:can_place_on"
+              },
+              "minecraft:tooltip_display": {
+                "hidden_components": [
+                  "minecraft:attribute_modifiers",
+                  "minecraft:enchantments",
+                  "minecraft:can_break",
+                  "minecraft:can_place_on"
+                ]
+              },
+              "minecraft:attribute_modifiers": [
+                {
+                  "type": "minecraft:attack_damage",
+                  "id": "skelesiege:tool_damage",
+                  "amount": 2.0,
+                  "operation": "add_value",
+                  "slot": "mainhand"
+                },
+                {
+                  "type": "minecraft:attack_speed",
+                  "id": "skelesiege:fast_attack",
+                  "amount": 1020.0,
+                  "operation": "add_value",
+                  "slot": "mainhand"
+                },
+                {
+                  "type": "minecraft:knockback_resistance",
+                  "id": "skelesiege:kb_resist",
+                  "amount": 1.0,
+                  "operation": "add_value",
+                  "slot": "mainhand"
+                }
+              ],
+              "minecraft:enchantments": {
+                "minecraft:knockback": 1
+              },
+              "minecraft:enchantment_glint_override": false
+            },
+            "type": "minecraft:set_components"
+          }
+        }
+      ]
+    }
+  ]
+}
