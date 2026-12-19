@@ -148,46 +148,75 @@
         - player deaths while in "lobby" mode do not count
 
 ## Next Feature(s)
-- Player State
-    - players can be in state ALIVE, DEAD, or LOBBY
-    - command to set a player's state
-- Crafting
-    - noteblock = simple crafting table (for ALIVE players)
-    - on clicking, will attempt to give/repair player tools and stew (see outlined items)
-        - doesn't have pick/axe/shovel/stew? Replace respectively
-        - pick/axe/shovel not at full durability? replace with undamaged version in place
+- Scoreboard
+    - scoreboard "Skele Siege" in bold red
+        - "Players" score (in gold)
+        - "Gold" score (in gold)
 - Items (each item has command to get it directly)
-    - Tools (aqua w/o italics/bold, purple lore)
-        - Sturdy Pickaxe
-            - iron pickaxe
-            - +2 attack mainhand (3 attak total)
-            - 100% knockback resistance mainhand
-            - knockback I (no glint)
-            - breakable, standard durability (251 uses)
+    - Note: re-use previous destroy/place on tags
+    - Supplies (gold w/o italics/bold, purple lore)
+        - Malleable Gold
+            - raw gold
             - lore (see below- lines begin with '>')
-                - \> N-Block: Craft Hearty Armor
-                - \> Hold: +1 Dmg, KB-Return (KB-Resist + KB-I)
-        - Sharp Axe
-            - iron axe
-            - +2 attack mainhand (3 attak total)
-            - breakable, standard durability (251 uses)
+                - \> N-Block: +5 Gold
+        - Tough Clay
+            - clayball
             - lore (see below- lines begin with '>')
-                - \> N-Block: Craft Kazie Potion
-                - \> Hold: +1 Dmg, Dmg Enhance (+1 Dmg w/ Strength Buff)
-        - Solid Shovel
-            - iron shovel
-            - +2 attack mainhand (3 attak total)
-            - breakable, standard durability (251 uses)
+                - \> N-Block: Craft 16 Wall III
+    - Crafted Items (red w/o italics/bold, purple lore)
+        - Hearty Armor
+            - iron armor
+            - gives +20 health boost
+            - gives +0 armor points
             - lore (see below- lines begin with '>')
-                - \> N-Block: Craft Wall III
-                - \> Hold: +1 Dmg
-        - Middling Stew
-            - suspicious stew
-            - can eat regardless of hunger, no effect on eating
-            - bowl (and item overall) should be taken upon eating
+                - \> Wear: +1 Regen, +20 Health
+        - Kazie Potion
+            - splash potion (same color as fire resistance)
+            - gives 1 minute of unused effect (e.g. hero of the village)
+                - should have same splash range as usual splash potion
+            - stackable (up to 64)
             - lore (see below- lines begin with '>')
-                - \> Eat: Start round
-                - \> Hold: +1 Regen
+                - \> Throw: +4 AoE Dmg, Restoration
+                - \> Hold: Insta drink (Restoration)
+                - \> (Restoration: +20 Shield, 10s Strength Buff)
+        - Wall III
+            - polished andesite
+            - lore (see below- lines begin with '>')
+                - \> Place: 3-layered obstacle
+- Crafting
+    - click noteblock w/ Malleable Gold in mainhand
+        - consume 1 malleable gold
+        - increment "Gold" score on "Skele Siege" by 5
+        - play "horse_armor.unequip" to executing player
+    - click noteblock w/ Tough Clay in mainhand
+        - consume 1 tough clay
+        - give executing player 16 Wall III items
+        - play "stonecutter.take_result" at 0.75 pitch to executing player
+    - click noteblock w/ Sturdy Pickaxe in mainhand
+        - if 5+ Gold in scoreboard
+            - give executing player 1 Hearty Armor
+            - play "anvil.place" at 0.5 pitch to executing player
+            - subtract 5 Gold from scoreboard
+        - else
+            - play "fire.extinguish" at 0.5 pitch to executing player
+            - tell executing player (with skele siege header): Requires 5 Gold to craft (text in red)
+    - click noteblock w/ Sharp Axe in mainhand
+        - if 5+ Gold in scoreboard
+            - give executing player 4 Kazie Potion
+            - play "brewing_stand.brew" at 1.5 pitch to executing player
+            - subtract 5 Gold from scoreboard
+        - else
+            - play "fire.extinguish" at 0.5 pitch to executing player
+            - tell executing player (with skele siege header): Requires 5 Gold to craft (text in red)
+    - click noteblock w/ Solid Shovel in mainhand
+        - if 5+ Gold in scoreboard
+            - give executing player 4 Wall III
+            - play "stonecutter.take_result" at 0.75 pitch to executing player
+            - subtract 5 Gold from scoreboard
+        - else
+            - play "fire.extinguish" at 0.5 pitch to executing player
+            - tell executing player (with skele siege header): Requires 5 Gold to craft (text in red)
+
 
 ## Gameplay
 Install and `/reload` the same way as the map maker below. `/function skelesiege:help` lists every command.
@@ -195,11 +224,22 @@ Install and `/reload` the same way as the map maker below. `/function skelesiege
 | Command | What it does |
 |---|---|
 | `/function skelesiege:player/set_state {player:"Steve",state:"alive"}` | Set a player's state: `alive`, `dead` or `lobby`. `player` is a name or selector (`@s`, `@a`, ...) |
-| `/function skelesiege:item/give {id:"sturdy_pickaxe"}` | Give yourself an item: `sturdy_pickaxe`, `sharp_axe`, `solid_shovel`, `middling_stew` |
+| `/function skelesiege:item/give {id:"sturdy_pickaxe"}` | Give yourself an item: `sturdy_pickaxe`, `sharp_axe`, `solid_shovel`, `middling_stew`, `malleable_gold`, `tough_clay`, `hearty_armor`, `kazie_potion`, `wall_iii` |
+
+### Scoreboard
+- Sidebar objective `skelesiege.sidebar`, shown as **Skele Siege** (bold, underlined, red), with two fake players (scores in gold):
+  - `Players` (name in light gray): number of ALIVE players. Recounted on `/reload` and on every `player/set_state`, so it can go stale (e.g. when a player leaves).
+  - `Gold` (name in gold): the team's shared gold. Kept across `/reload`. Change it with e.g. `/scoreboard players set Gold skelesiege.sidebar 20`.
 
 ### Player state
 - Stored in scoreboard `skelesiege.state`: `0` (or no score) = LOBBY, `1` = ALIVE, `2` = DEAD. Select with e.g. `@a[scores={skelesiege.state=1}]`.
 - Setting a state changes only the score. Gamemode, teleports, etc. are not touched yet.
+
+### Mining supplies
+- An ALIVE player who breaks **light gray concrete powder** gets 1 Tough Clay; breaking **gold ore** gives 1 Malleable Gold. The item goes straight into the inventory (dropped at their feet if full).
+- Sounds, heard only by that player (`record` category): concrete powder `block.gravel.break` at pitch 0.75, gold ore `block.anvil.place` at pitch 2.0.
+- Counted with mined-block stats (`skelesiege.mined_clay`, `skelesiege.mined_gold`) and handed out by `skelesiege:tick`.
+- `data/minecraft/loot_table/blocks/gold_ore.json` and `light_gray_concrete_powder.json` override vanilla so ALIVE players get no normal drop. Anyone else (and explosions or `destroy` fills) still gets vanilla drops.
 
 ### Noteblock crafting
 - An ALIVE player right-clicking a note block gets:
@@ -209,17 +249,31 @@ Install and `/reload` the same way as the map maker below. `/function skelesiege
   - a tool (pickaxe/axe/shovel) was given or repaired: `item.trident.throw`;
   - the stew was given: `item.bucket.fill_fish` at pitch 2.0.
 - Right-click only (left-click can't be detected without polling). Sneak-clicking with an item in hand doesn't use the block, so it doesn't count. The click also tunes the note block as normal.
-- Detected by advancement `skelesiege:craft/noteblock_use` (`any_block_use` trigger), so nothing runs between clicks.
+- Detected by advancement `skelesiege:craft/noteblock_use` (`any_block_use` trigger), so crafting itself runs nothing between clicks.
+- Before the refill, the item in the **mainhand** (offhand doesn't count) may be crafted with:
+
+| Mainhand | Cost | Result | Sound (pitch) |
+|---|---|---|---|
+| Malleable Gold | 1 Malleable Gold | +5 `Gold` | `item.horse_armor.unequip` (1.0) |
+| Tough Clay | 1 Tough Clay | 16 Wall III | `ui.stonecutter.take_result` (0.75) |
+| Sturdy Pickaxe | 5 `Gold` | 1 Hearty Armor | `block.anvil.place` (0.5) |
+| Sharp Axe | 5 `Gold` | 4 Kazie Potion | `block.brewing_stand.brew` (1.5) |
+| Solid Shovel | 5 `Gold` | 4 Wall III | `ui.stonecutter.take_result` (0.75) |
+
+- A tool craft with less than 5 `Gold` plays `block.fire.extinguish` (0.5) and tells the player "Requires 5 Gold to craft". The kit refill still runs.
 
 ### Items
 - Defined once each as a loot table, `skelesiege:item/<id>`, used by both `item/give` and the noteblock.
-- Name in aqua (not bold or italic), lore in purple. Every item is tagged `custom_data {skelesiege:{item:"<id>", tool:1b|0b}}`.
+- Name not bold or italic: tools/stew in aqua, supplies (Malleable Gold, Tough Clay) in gold, crafted items (Hearty Armor, Kazie Potion, Wall III) in red. Lore in purple. Every item is tagged `custom_data {skelesiege:{item:"<id>", tool:1b|0b}}`.
 - All items attack fast in the mainhand (attack speed 1024, so there's no cooldown and spam-clicking does full damage, like pre-1.9).
 - Tools are iron with vanilla durability (251 uses), +2 attack in mainhand (3 total), and can break `#skelesiege:can_destroy`.
 - The pickaxe also has +1 knockback resistance in mainhand and Knockback I without glint.
 - The stew can be eaten any time, gives no food or effects, and leaves no bowl.
-- The tooltip hides attributes, enchantments and the break/place block lists. The lore describes the item instead.
-- The lore's "Hold" effects beyond the attributes (axe's Dmg Enhance, stew's +1 Regen) and the "N-Block"/"Eat" actions aren't implemented yet.
+- Every item has the same break/place lists as the tools, so Wall III can be placed on `#skelesiege:can_place_on`.
+- Hearty Armor is an iron chestplate with +20 max health when worn and no armor points.
+- Kazie Potion is a splash potion in the fire-resistance color, stackable to 64, carrying 1 minute of Hero of the Village as a marker effect.
+- The tooltip hides attributes, enchantments, potion effects and the break/place block lists. The lore describes the item instead.
+- Not implemented yet: the lore's "Hold" effects beyond the attributes (axe's Dmg Enhance, stew's +1 Regen), the stew's "Eat", Hearty Armor's +1 Regen, the Kazie Potion's Throw/Hold/Restoration effects, and Wall III's layers.
 
 ### Block lists
 - Edit the lists as structures: `data/skelesiege/structure/lists/can_destroy_can_place_on.nbt` and `can_place_on.nbt`. Load one in-game with `/place template skelesiege:lists/can_place_on`, edit it, then save it again with a structure block. Only the blocks in the structure's palette matter; block states are ignored.

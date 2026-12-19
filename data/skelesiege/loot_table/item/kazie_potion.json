@@ -1,0 +1,82 @@
+{
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:splash_potion",
+          "modifier": {
+            "components": {
+              "minecraft:custom_name": {
+                "text": "Kazie Potion",
+                "color": "red",
+                "italic": false,
+                "bold": false
+              },
+              "minecraft:lore": [
+                {
+                  "text": "> Throw: +4 AoE Dmg, Restoration",
+                  "color": "dark_purple",
+                  "italic": false
+                },
+                {
+                  "text": "> Hold: Insta drink (Restoration)",
+                  "color": "dark_purple",
+                  "italic": false
+                },
+                {
+                  "text": "> (Restoration: +20 Shield, 10s Strength Buff)",
+                  "color": "dark_purple",
+                  "italic": false
+                }
+              ],
+              "minecraft:custom_data": {
+                "skelesiege": {
+                  "item": "kazie_potion",
+                  "tool": false
+                }
+              },
+              "minecraft:can_break": {
+                "blocks": "#skelesiege:can_destroy"
+              },
+              "minecraft:can_place_on": {
+                "blocks": "#skelesiege:can_place_on"
+              },
+              "minecraft:tooltip_display": {
+                "hidden_components": [
+                  "minecraft:attribute_modifiers",
+                  "minecraft:enchantments",
+                  "minecraft:can_break",
+                  "minecraft:can_place_on",
+                  "minecraft:potion_contents"
+                ]
+              },
+              "minecraft:attribute_modifiers": [
+                {
+                  "type": "minecraft:attack_speed",
+                  "id": "skelesiege:fast_attack",
+                  "amount": 1020.0,
+                  "operation": "add_value",
+                  "slot": "mainhand"
+                }
+              ],
+              "minecraft:potion_contents": {
+                "custom_color": 16750848,
+                "custom_effects": [
+                  {
+                    "id": "minecraft:hero_of_the_village",
+                    "amplifier": 0,
+                    "duration": 1200
+                  }
+                ]
+              },
+              "minecraft:max_stack_size": 64
+            },
+            "type": "minecraft:set_components"
+          }
+        }
+      ]
+    }
+  ]
+}

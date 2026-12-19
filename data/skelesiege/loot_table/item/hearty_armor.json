@@ -1,0 +1,67 @@
+{
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:iron_chestplate",
+          "modifier": {
+            "components": {
+              "minecraft:custom_name": {
+                "text": "Hearty Armor",
+                "color": "red",
+                "italic": false,
+                "bold": false
+              },
+              "minecraft:lore": [
+                {
+                  "text": "> Wear: +1 Regen, +20 Health",
+                  "color": "dark_purple",
+                  "italic": false
+                }
+              ],
+              "minecraft:custom_data": {
+                "skelesiege": {
+                  "item": "hearty_armor",
+                  "tool": false
+                }
+              },
+              "minecraft:can_break": {
+                "blocks": "#skelesiege:can_destroy"
+              },
+              "minecraft:can_place_on": {
+                "blocks": "#skelesiege:can_place_on"
+              },
+              "minecraft:tooltip_display": {
+                "hidden_components": [
+                  "minecraft:attribute_modifiers",
+                  "minecraft:enchantments",
+                  "minecraft:can_break",
+                  "minecraft:can_place_on"
+                ]
+              },
+              "minecraft:attribute_modifiers": [
+                {
+                  "type": "minecraft:max_health",
+                  "id": "skelesiege:hearty_health",
+                  "amount": 20.0,
+                  "operation": "add_value",
+                  "slot": "chest"
+                },
+                {
+                  "type": "minecraft:attack_speed",
+                  "id": "skelesiege:fast_attack",
+                  "amount": 1020.0,
+                  "operation": "add_value",
+                  "slot": "mainhand"
+                }
+              ]
+            },
+            "type": "minecraft:set_components"
+          }
+        }
+      ]
+    }
+  ]
+}

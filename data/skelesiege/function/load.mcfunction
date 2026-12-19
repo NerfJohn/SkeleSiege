@@ -7,8 +7,21 @@ scoreboard players set #19 skelesiege 19
 # Player state: 0 (or unset) = LOBBY, 1 = ALIVE, 2 = DEAD. Set with skelesiege:player/set_state.
 scoreboard objectives add skelesiege.state dummy
 data modify storage skelesiege:data states set value {lobby:0,alive:1,dead:2}
+# Blocks mined (stats), turned into supplies for ALIVE players by skelesiege:tick.
+scoreboard objectives add skelesiege.mined_clay minecraft.mined:minecraft.light_gray_concrete_powder
+scoreboard objectives add skelesiege.mined_gold minecraft.mined:minecraft.gold_ore
 # Item ids accepted by skelesiege:item/give (each has a loot table at skelesiege:item/<id>).
-data modify storage skelesiege:data items set value {sturdy_pickaxe:1b,sharp_axe:1b,solid_shovel:1b,middling_stew:1b}
+data modify storage skelesiege:data items set value {sturdy_pickaxe:1b,sharp_axe:1b,solid_shovel:1b,middling_stew:1b,malleable_gold:1b,tough_clay:1b,hearty_armor:1b,kazie_potion:1b,wall_iii:1b}
+
+# Sidebar "Skele Siege": fake players Players (ALIVE count, updated by set_state) and Gold (shared, kept across reloads).
+scoreboard objectives add skelesiege.sidebar dummy
+scoreboard objectives modify skelesiege.sidebar displayname {text:"Skele Siege",color:"red",bold:true,underlined:true}
+scoreboard objectives modify skelesiege.sidebar numberformat styled {color:"gold"}
+scoreboard objectives setdisplay sidebar skelesiege.sidebar
+execute store result score Players skelesiege.sidebar if entity @a[scores={skelesiege.state=1}]
+execute unless score Gold skelesiege.sidebar matches -2147483648.. run scoreboard players set Gold skelesiege.sidebar 0
+scoreboard players display name Players skelesiege.sidebar {text:"Players",color:"gray"}
+scoreboard players display name Gold skelesiege.sidebar {text:"Gold",color:"gold"}
 
 # Editor geometry per type. Interior always starts at x=10000 (map x=0); ix2 = last interior column.
 # x1..x2 is the saved volume (end walls included). sizeX = x2 - x1 + 1. len = interior length.

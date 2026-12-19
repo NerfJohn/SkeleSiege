@@ -12,4 +12,4 @@ tellraw @s {"text":"/function skelesiege:map/generate_preset {name:\"x\"}  - pre
 tellraw @s {"text":"/function skelesiege:map/generate_preset_random  - random preset as the arena","color":"gray"}
 tellraw @s {"text":"/function skelesiege:map/clear  - wipe the arena","color":"gray"}
 tellraw @s {"text":"/function skelesiege:player/set_state {player:\"@s\",state:\"alive\"}  - set alive|dead|lobby","color":"gray"}
-tellraw @s {"text":"/function skelesiege:item/give {id:\"sturdy_pickaxe\"}  - sturdy_pickaxe|sharp_axe|solid_shovel|middling_stew","color":"gray"}
+tellraw @s {"text":"/function skelesiege:item/give {id:\"sturdy_pickaxe\"}  - sturdy_pickaxe|sharp_axe|solid_shovel|middling_stew|malleable_gold|tough_clay|hearty_armor|kazie_potion|wall_iii","color":"gray"}

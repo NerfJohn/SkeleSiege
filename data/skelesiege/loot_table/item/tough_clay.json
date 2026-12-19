@@ -1,0 +1,60 @@
+{
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:clay_ball",
+          "modifier": {
+            "components": {
+              "minecraft:custom_name": {
+                "text": "Tough Clay",
+                "color": "gold",
+                "italic": false,
+                "bold": false
+              },
+              "minecraft:lore": [
+                {
+                  "text": "> N-Block: Craft 16 Wall III",
+                  "color": "dark_purple",
+                  "italic": false
+                }
+              ],
+              "minecraft:custom_data": {
+                "skelesiege": {
+                  "item": "tough_clay",
+                  "tool": false
+                }
+              },
+              "minecraft:can_break": {
+                "blocks": "#skelesiege:can_destroy"
+              },
+              "minecraft:can_place_on": {
+                "blocks": "#skelesiege:can_place_on"
+              },
+              "minecraft:tooltip_display": {
+                "hidden_components": [
+                  "minecraft:attribute_modifiers",
+                  "minecraft:enchantments",
+                  "minecraft:can_break",
+                  "minecraft:can_place_on"
+                ]
+              },
+              "minecraft:attribute_modifiers": [
+                {
+                  "type": "minecraft:attack_speed",
+                  "id": "skelesiege:fast_attack",
+                  "amount": 1020.0,
+                  "operation": "add_value",
+                  "slot": "mainhand"
+                }
+              ]
+            },
+            "type": "minecraft:set_components"
+          }
+        }
+      ]
+    }
+  ]
+}
