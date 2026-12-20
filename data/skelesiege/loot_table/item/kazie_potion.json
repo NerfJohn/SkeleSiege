@@ -57,7 +57,16 @@
                 }
               ],
               "minecraft:potion_contents": {
-                "custom_color": 16750848
+                "custom_color": 16750848,
+                "custom_effects": [
+                  {
+                    "id": "minecraft:hero_of_the_village",
+                    "amplifier": 0,
+                    "duration": 1200,
+                    "show_particles": false,
+                    "show_icon": false
+                  }
+                ]
               },
               "minecraft:max_stack_size": 64
             },

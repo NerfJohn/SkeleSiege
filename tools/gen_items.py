@@ -59,7 +59,11 @@ ITEMS = {
     }, []),
     "kazie_potion": ("splash_potion", "Kazie Potion", EQUIP,
                      ["Throw: AoE Dmg, STR + HLTH", "Inventory: Auto STR + HLTH"], False, {
-        "minecraft:potion_contents": {"custom_color": 16750848},  # fire resistance color, no effects
+        # Fire resistance color. The 1-minute Hero of the Village is a hidden marker: advancement
+        # skelesiege:effects/kazie_splash removes it at once and applies the Kazie effects instead.
+        "minecraft:potion_contents": {"custom_color": 16750848, "custom_effects": [
+            {"id": "minecraft:hero_of_the_village", "amplifier": 0, "duration": 1200,
+             "show_particles": False, "show_icon": False}]},
         "minecraft:max_stack_size": 64,
     }, ["minecraft:potion_contents"]),
     "wall_iii": ("polished_andesite", "Wall III", EQUIP, ["Place: 3-layer barrier"], False, {}, []),

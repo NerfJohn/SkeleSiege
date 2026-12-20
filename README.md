@@ -225,6 +225,25 @@ Install and `/reload` the same way as the map maker below. `/function skelesiege
 ### Sounds
 - All sounds are in the note block category (`record`), volume 1. Craft and mining sounds play at the player and are heard by everyone nearby (about 16 blocks). Revive sounds play to every player.
 
+### Effects
+- Run every tick for every player by `skelesiege:effects/player`. All effects are infinite with hidden particles (the `effect` command hides their icons too).
+- An effect is only cleared and re-given when its level has to change, so holding still never resets it. Effects lost on death or to milk come back on the next tick.
+- `gamerule natural_health_regeneration` is set to `false` on load: health only comes back from Regeneration.
+
+| Effect | Who | Level |
+|---|---|---|
+| Saturation | everyone | I (no need to eat) |
+| Regeneration | everyone | I, +1 (ALIVE) holding Middling Stew in the mainhand, +1 (ALIVE) wearing Hearty Armor: I-III |
+| Strength | ALIVE | +1 standing on full planks or wool (`#minecraft:planks`, `#minecraft:wool`; slabs, stairs and carpets don't count), +1 for 10 s after a Kazie, then +1 for the Sharp Axe in the mainhand if already at +1 or more: 0-III |
+| Absorption | ALIVE | X (+40 health, 20 hearts) from a Kazie, infinite until used up, refilled to 40 by another Kazie |
+| Speed | ALIVE | I for 10 s from a Kazie |
+
+- Strength I is +3 damage, which with the 3-damage tools keeps damage in multiples of 3. The floor is only re-read while on the ground, so jumping (or crit-jumping) doesn't drop the planks/wool bonus.
+- **Kazie effects** (`skelesiege:effects/kazie`): the strength timer (`skelesiege.kazie`, 200 ticks), Absorption X, Speed I and `entity.blaze.death` (2.0) for that player only. They come from:
+  - **a splash**: the potion's hidden Hero of the Village marker is picked up by advancement `skelesiege:effects/kazie_splash` (`effects_changed` trigger), which removes it and applies the Kazie effects to ALIVE players. Vanilla scales splash durations by distance, so only players within about 4 blocks get it;
+  - **auto-drink**: an ALIVE player whose health + absorption drops below 10 with a Kazie Potion anywhere in the inventory (offhand included) uses one up, with `entity.generic.drink` (0.5) for them only. If it was their last, they also hear `block.note_block.trumpet` (0.5) and see **NO MORE KAZIE POTIONS!** (bold, red) in the action bar for 5 s.
+- LOBBY and DEAD players keep only Saturation and Regeneration I. Strength and absorption are removed and the Kazie timer is reset.
+
 ### Scavenging
 - An ALIVE player who breaks **white concrete powder** gets 1 Shiny Gold, straight into the inventory (dropped at their feet if full), with `block.anvil.place` at pitch 2.0.
 - Counted with the mined-block stat `skelesiege.mined_powder` and handed out by `skelesiege:tick`.
@@ -271,7 +290,7 @@ Install and `/reload` the same way as the map maker below. `/function skelesiege
 | `chipped_iron` | Chipped Iron (gold) | iron nugget | |
 | `broken_hilt` | Broken Hilt (gold) | stick | |
 | `hearty_armor` | Hearty Armor (red) | iron chestplate | +20 max health when worn, no armor points |
-| `kazie_potion` | Kazie Potion (red) | splash potion | Fire-resistance color, no effects, stacks to 64 |
+| `kazie_potion` | Kazie Potion (red) | splash potion | Fire-resistance color, stacks to 64. Carries a hidden 1-minute Hero of the Village as a splash marker (see Effects) |
 | `wall_iii` | Wall III (red) | polished andesite | |
 | `wall_i` | Wall I (red) | gravel | |
 | `dim_torch` | Dim Torch (red) | soul torch | |
@@ -281,7 +300,7 @@ Install and `/reload` the same way as the map maker below. `/function skelesiege
 - All items attack fast in the mainhand (attack speed 1024, so there's no cooldown and spam-clicking does full damage, like pre-1.9).
 - Every item can break `#skelesiege:can_destroy` and be placed on `#skelesiege:can_place_on`.
 - The tooltip hides attributes, enchantments, potion effects and the break/place block lists. The lore describes the item instead.
-- Not implemented yet: the lore's "Hold", "Wear", "Eat", "Throw" and "Inventory" effects beyond the attributes, and the walls' layers.
+- Not implemented yet: the stew's "Eat: Start Round", the Kazie Potion's AoE damage, the pickaxe's KB-Reflow beyond its attributes, and the walls' layers.
 
 ### Block lists
 - Three lists, edited as structures in `data/skelesiege/structure/lists/`:

@@ -1,0 +1,15 @@
+{
+  "criteria": {
+    "splashed": {
+      "trigger": "minecraft:effects_changed",
+      "conditions": {
+        "effects": {
+          "minecraft:hero_of_the_village": {}
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "skelesiege:effects/kazie_splash"
+  }
+}
