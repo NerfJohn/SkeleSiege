@@ -147,11 +147,6 @@
         - transition from current state to lobby
         - player deaths while in "lobby" mode do not count
 - Nominal plan
-    - items + crafting
-    - effects
-        - STR, REGEN, SATURATION, ABSORPTION
-        - based on state
-        - includes axe, stew, kazie*2, armor, planks/wool
     - state machine
         - lobby, pregame, round, midgame
         - player transitions between SM and own states
@@ -175,35 +170,78 @@
         - THEN: (timing, effectors)
 
 ## Simplify
-- Effects
-    - saturation
-        - all players (regardless of state) are given infinite saturation
-        - players should not have to worry about eating in this datapack/game
-    - regeneration
-        - all players have regen 1 by default
-        - ALIVE players holding middling stew get an additional level of regen
-        - ALIVE players wearing hearty armor get an additional level of regen
-        - (thus- players range from regen 1 to regen 3)
-        - (NOTE: be wary about rapidly removing/applying regen)
-        - (NOTE: assumes natural regen is turned off- turn off gamerule during loading)
-    - strength
-        - ALIVE players standing on planks or wool get a +1 to strength
-        - ALIVE players splashed with kazie potion get a +1 strength for 10 seconds
-        - ALIVE players with an existing +1 (or more) strength and holding a sharp axe get an additional +1 strength
-        - (NOTE: strength meant to stack and align with +2 attack weapons (+3 in mainhand) in terms of multiples of 3)
-    - absorption
-        - ALIVE players splashed with kazie potion get +20 absorption health for infinite (renewed up to 20 on re-apply)
-- Other
-    - if ALIVE player falls under 10 health (health + absorption) and have a kazie potion in their inventory
-        - consume kazie potion
-        - apply strength/absorption as if splashed with kazie potion
-        - play "generic.drink" at pitch 0.5 at executing player (to executing player only)
-        - if kazie potion is the last the player has
-            - play "note_block.trumpet" at pitch 0.5 at executing player (to executing player only)
-            - say "NO MORE KAZIE POTIONS!" in bold red in the action bar (for 5 seconds)
-    - If kazie affects applied
-        - play "blaze.death" at pitch 0.5 at effected player (to effected player only)
-        - apply a speed 1 effect for 10s (matching the 10s of +1 strength due to the kazie)
+- Player Transitions
+    - Formal "to ALIVE"
+        - set to adventure mode
+        - clear inventory/xp
+        - teleport to arena's spawn
+        - set as ALIVE
+    - Formal "to DEAD"
+        - set to spectator mode
+        - clear inventory/xp
+        - teleport to random ALIVE player (or lobby if no ALIVE players)
+        - set as DEAD
+    - Formal "to LOBBY"
+        - set to adventure mode
+        - clear inventory/xp
+        - teleport to lobby
+        - set as LOBBY
+- Game State Machine
+    - Lobby (start state)
+        - players are in lobby selecting map/settings/etc
+        - joining players (new or old) sent through formal to Lobby scheme
+        - defined "lobby" position (command to set position of lobby tp point)
+        - time is "daylight"
+        - exited with command to start game (map must be generated into arena)
+    - Pregame
+        - entered from Lobby state
+        - time is daylight
+        - all players set from LOBBY to ALIVE (formally)
+        - set title to "Skele Siege" (red bold/underlined), subtitle "by NerfJohn" (gray italicized) (for 5 seconds, then fade)
+        - timed state
+            - 1 minute to 30 minutes (in 1 minute intervals- or "unlimited")
+            - warning on 1 minute, 30 second, and 10 second marks
+            - warnings use "chicken.death" sound at all players for all players
+            - action bar reads "Round begins in 'x' seconds" (red, up for 5 seconds)
+        - timer ending (or all ALIVE eat stew) goes to Round state
+        - set scoreboard
+            - Players = # of ALIVE players
+            - Gold = 0
+            - Round = 0 (colored blue)
+    - Round
+        - time is stepped
+        - timed state (CANNOT be skipped via stew)
+            - 1 minute to 30 minutes (in 1 minute intervals)
+            - no warnings when time is running out
+        - update Players score upon start of round
+    - Midgame
+        - if at least one DEAD player, give random ALIVE player membrance flame (at most 1 flame given out)
+        - increment "Round" score on scoreboard if one ALIVE player
+        - time is stepped
+        - timed state
+            - 1 minute to 30 minutes (in 1 minute intervals- or "unlimited")
+            - warning on 1 minute, 30 second, and 10 second marks
+            - warnings use "chicken.death" sound at all players for all players
+            - action bar reads "Round begins in 'x' seconds" (red, up for 5 seconds)
+        - timer ending (or all ALIVE eat stew) goes to Round state
+- Misc.
+    - if in timed state, eating middling stew can skip it
+        - skip if all ALIVE players have eaten the stew
+        - check upon next eat event (i.e. don't count offline ALIVE players)
+    - time given states "daylight", "night", and "sunrise"
+        - when stepped, stepped in day/night/sunrise order
+    - if player dies
+        - title "[username] has died!" in cyan, substitle "[x] players remain" (red) (for 3 seconds, fade) (to all players)
+        - dead player run through "to DEAD" (disable death screen)
+        - play sound "blaze.death" pitch 0.5 to all players
+        - if last ALIVE player
+            - title "Game Over!" to all players (red), subtitle "lasted 'x' rounds" (gray, number is red) (for 5 seconds, fade) (to all players)
+            - "iron_golem.death" pitch 0.5 sound to all players
+            - to Lobby state
+    - command to formally 'to ALIVE' a player
+    - commands for setting timer event configs
+    - membrance flame uses formal 'to ALIVE' to revive a player
+
 
 ## Gameplay
 Install and `/reload` the same way as the map maker below. `/function skelesiege:help` lists every command.
@@ -229,6 +267,7 @@ Install and `/reload` the same way as the map maker below. `/function skelesiege
 - Run every tick for every player by `skelesiege:effects/player`. All effects are infinite with hidden particles (the `effect` command hides their icons too).
 - An effect is only cleared and re-given when its level has to change, so holding still never resets it. Effects lost on death or to milk come back on the next tick.
 - `gamerule natural_health_regeneration` is set to `false` on load: health only comes back from Regeneration.
+- `gamerule block_drops` is also set to `false` on load: broken blocks drop nothing. Scavenged supplies (e.g. Shiny Gold) are given straight to the inventory, so they still work.
 
 | Effect | Who | Level |
 |---|---|---|

@@ -20,6 +20,8 @@ scoreboard objectives add skelesiege.floor dummy
 scoreboard objectives add skelesiege.health health
 # Health only comes back through the Regeneration effects.
 gamerule natural_health_regeneration false
+# Broken blocks drop nothing (supplies like Shiny Gold are given straight to the inventory instead).
+gamerule block_drops false
 # Item ids accepted by skelesiege:item/give (each has a loot table at skelesiege:item/<id>).
 data modify storage skelesiege:data items set value {sturdy_pickaxe:1b,sharp_axe:1b,solid_shovel:1b,middling_stew:1b,shiny_gold:1b,crushed_pebbles:1b,chipped_iron:1b,broken_hilt:1b,hearty_armor:1b,kazie_potion:1b,wall_iii:1b,wall_i:1b,dim_torch:1b,membrance_flame:1b}
 
