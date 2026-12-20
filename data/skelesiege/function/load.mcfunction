@@ -22,6 +22,26 @@ scoreboard objectives add skelesiege.health health
 gamerule natural_health_regeneration false
 # Broken blocks drop nothing (supplies like Shiny Gold are given straight to the inventory instead).
 gamerule block_drops false
+# Game state machine (skelesiege:game/*). #state: 0 = Lobby, 1 = Pregame, 2 = Round, 3 = Midgame.
+# #timer: ticks left in the state (-1 = unlimited). #tod: time of day step (0 day, 1 night, 2 sunrise).
+execute unless score #state skelesiege matches 0.. run scoreboard players set #state skelesiege 0
+execute unless score #timer skelesiege matches -2147483648.. run scoreboard players set #timer skelesiege -1
+execute unless score #tod skelesiege matches 0.. run scoreboard players set #tod skelesiege 0
+# Deaths, leaving (to spot rejoins), seen (to spot first joins), and stew eaten this state (stew skip).
+scoreboard objectives add skelesiege.deaths deathCount
+scoreboard objectives add skelesiege.left minecraft.custom:minecraft.leave_game
+scoreboard objectives add skelesiege.seen dummy
+scoreboard objectives add skelesiege.ate dummy
+# Players online now count as seen, so installing or reloading the pack doesn't reset anyone.
+scoreboard players set @a skelesiege.seen 1
+# State timers in ticks (set with game/set_timer, kept across reloads), and the accepted values.
+execute unless data storage skelesiege:data timers run data modify storage skelesiege:data timers set value {pregame:-1,round:6000,midgame:1200}
+data modify storage skelesiege:data timeropts set value {pregame:{"1":1200,"2":2400,"3":3600,"4":4800,"5":6000,"6":7200,"7":8400,"8":9600,"9":10800,"10":12000,"11":13200,"12":14400,"13":15600,"14":16800,"15":18000,"16":19200,"17":20400,"18":21600,"19":22800,"20":24000,"21":25200,"22":26400,"23":27600,"24":28800,"25":30000,"26":31200,"27":32400,"28":33600,"29":34800,"30":36000,unlimited:-1},round:{"1":1200,"2":2400,"3":3600,"4":4800,"5":6000,"6":7200,"7":8400,"8":9600,"9":10800,"10":12000,"11":13200,"12":14400,"13":15600,"14":16800,"15":18000,"16":19200,"17":20400,"18":21600,"19":22800,"20":24000,"21":25200,"22":26400,"23":27600,"24":28800,"25":30000,"26":31200,"27":32400,"28":33600,"29":34800,"30":36000},midgame:{"1":1200,"2":2400,"3":3600,"4":4800,"5":6000,"6":7200,"7":8400,"8":9600,"9":10800,"10":12000,"11":13200,"12":14400,"13":15600,"14":16800,"15":18000,"16":19200,"17":20400,"18":21600,"19":22800,"20":24000,"21":25200,"22":26400,"23":27600,"24":28800,"25":30000,"26":31200,"27":32400,"28":33600,"29":34800,"30":36000,unlimited:-1,instant:0}}
+# Time only changes with the game state; no death screen; inventories are kept (and cleared by "to DEAD") so
+# nothing spills on death.
+gamerule advance_time false
+gamerule immediate_respawn true
+gamerule keep_inventory true
 # Item ids accepted by skelesiege:item/give (each has a loot table at skelesiege:item/<id>).
 data modify storage skelesiege:data items set value {sturdy_pickaxe:1b,sharp_axe:1b,solid_shovel:1b,middling_stew:1b,shiny_gold:1b,crushed_pebbles:1b,chipped_iron:1b,broken_hilt:1b,hearty_armor:1b,kazie_potion:1b,wall_iii:1b,wall_i:1b,dim_torch:1b,membrance_flame:1b}
 
@@ -34,6 +54,8 @@ execute store result score Players skelesiege.sidebar if entity @a[scores={skele
 execute unless score Gold skelesiege.sidebar matches -2147483648.. run scoreboard players set Gold skelesiege.sidebar 0
 scoreboard players display name Players skelesiege.sidebar {text:"Players",color:"gray"}
 scoreboard players display name Gold skelesiege.sidebar {text:"Gold",color:"gold"}
+# Round: rounds survived this game (set to 0 by Pregame, +1 each Midgame).
+scoreboard players display name Round skelesiege.sidebar {text:"Round",color:"blue"}
 
 # Editor geometry per type. Interior always starts at x=10000 (map x=0); ix2 = last interior column.
 # x1..x2 is the saved volume (end walls included). sizeX = x2 - x1 + 1. len = interior length.

@@ -11,5 +11,9 @@ tellraw @s {"text":"/function skelesiege:map/generate_random {mids:3}  - random 
 tellraw @s {"text":"/function skelesiege:map/generate_preset {name:\"x\"}  - preset as the arena","color":"gray"}
 tellraw @s {"text":"/function skelesiege:map/generate_preset_random  - random preset as the arena","color":"gray"}
 tellraw @s {"text":"/function skelesiege:map/clear  - wipe the arena","color":"gray"}
-tellraw @s {"text":"/function skelesiege:player/set_state {player:\"@s\",state:\"alive\"}  - set alive|dead|lobby","color":"gray"}
+tellraw @s {"text":"/function skelesiege:lobby/set  - set the lobby point to where you stand","color":"gray"}
+tellraw @s {"text":"/function skelesiege:game/start  - start a game (needs a generated arena)","color":"gray"}
+tellraw @s {"text":"/function skelesiege:game/stop  - end the game, everyone back to the lobby","color":"gray"}
+tellraw @s {"text":"/function skelesiege:game/set_timer {state:\"round\",minutes:5}  - pregame 1-30|unlimited, round 1-30, midgame 1-30|unlimited|instant","color":"gray"}
+tellraw @s {"text":"/function skelesiege:player/set_state {player:\"@s\",state:\"alive\"}  - formally set alive|dead|lobby","color":"gray"}
 tellraw @s {"text":"/function skelesiege:item/give {id:\"sturdy_pickaxe\"}  - sturdy_pickaxe|sharp_axe|solid_shovel|middling_stew|shiny_gold|crushed_pebbles|chipped_iron|broken_hilt|hearty_armor|kazie_potion|wall_iii|wall_i|dim_torch|membrance_flame","color":"gray"}

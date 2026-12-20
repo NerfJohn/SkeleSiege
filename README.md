@@ -248,17 +248,46 @@ Install and `/reload` the same way as the map maker below. `/function skelesiege
 
 | Command | What it does |
 |---|---|
-| `/function skelesiege:player/set_state {player:"Steve",state:"alive"}` | Set a player's state: `alive`, `dead` or `lobby`. `player` is a name or selector (`@s`, `@a`, ...) |
+| `/function skelesiege:lobby/set` | Set the lobby point to where you stand (position, facing, dimension) |
+| `/function skelesiege:game/start` | Start a game (Lobby -> Pregame). Needs a generated arena |
+| `/function skelesiege:game/stop` | End the running game without a Game Over; everyone goes to LOBBY |
+| `/function skelesiege:game/set_timer {state:"round",minutes:5}` | Set a state's length: `pregame` 1-30 or `"unlimited"`, `round` 1-30, `midgame` 1-30, `"unlimited"` or `"instant"`. Takes effect the next time that state starts |
+| `/function skelesiege:player/set_state {player:"Steve",state:"alive"}` | Formally move players to `alive`, `dead` or `lobby` (see Player state). `player` is a name or selector (`@s`, `@a`, ...). E.g. revive a player who rejoined as DEAD |
 | `/function skelesiege:item/give {id:"sturdy_pickaxe"}` | Give yourself an item (ids in the Items table below) |
 
 ### Scoreboard
-- Sidebar objective `skelesiege.sidebar`, shown as **Skele Siege** (bold, underlined, red), with two fake players (scores in gold):
-  - `Players` (name in light gray): number of ALIVE players. Recounted on `/reload`, on every `player/set_state` and on a revive, so it can go stale (e.g. when a player leaves).
-  - `Gold` (name in gold): the team's shared gold. Kept across `/reload`. Change it with e.g. `/scoreboard players set Gold skelesiege.sidebar 20`.
+- Sidebar objective `skelesiege.sidebar`, shown as **Skele Siege** (bold, underlined, red), with fake players (scores in gold):
+  - `Players` (name in light gray): number of online ALIVE players, recounted every tick.
+  - `Gold` (name in gold): the team's shared gold. Set to 0 when a game starts, kept across `/reload`. Change it with e.g. `/scoreboard players set Gold skelesiege.sidebar 20`.
+  - `Round` (name in blue): rounds survived this game. Set to 0 by Pregame, +1 at each Midgame.
 
 ### Player state
 - Stored in scoreboard `skelesiege.state`: `0` (or no score) = LOBBY, `1` = ALIVE, `2` = DEAD. Select with e.g. `@a[scores={skelesiege.state=1}]`.
-- Setting a state changes only the score. Gamemode etc. are not touched yet.
+- Every change goes through a formal transition (`skelesiege:player/internal/to_<state>`), which empties the inventory and XP:
+
+| To | Gamemode | Teleport |
+|---|---|---|
+| ALIVE | adventure | the arena spawn (origin armor stand on the start obsidian), facing +x |
+| DEAD | spectator | a random ALIVE player, or the lobby point if there are none |
+| LOBBY | adventure | the lobby point (no teleport if it was never set) |
+
+- Joining: a player who joins for the first time, or comes back, goes to LOBBY while in the Lobby state and to DEAD while a game is running (no death title). Players online when the pack is installed or reloaded are left alone.
+
+### Game states
+- Stored as `#state skelesiege`: 0 = Lobby, 1 = Pregame, 2 = Round, 3 = Midgame. `#timer skelesiege` is the ticks left (-1 = unlimited). Kept across `/reload`.
+- Time of day doesn't move on its own (`gamerule advance_time false`). States set it to day (6000), night (18000) or sunrise (23000). Each "step" moves day -> night -> sunrise -> day.
+
+| State | On entry | Length (default) | Ends |
+|---|---|---|---|
+| Lobby | Day. Everyone to LOBBY | - | `game/start` |
+| Pregame | Day. Everyone to ALIVE. `Gold` and `Round` set to 0. Title **Skele Siege** / *by NerfJohn* (5 s) and `block.anvil.use` (0.5) for everyone | 1-30 min or unlimited (unlimited) | Timer, or stew skip -> Round |
+| Round | Time steps. `Players` recounted. Title "Round x" (red, 3 s, x = `Round` + 1) and `entity.skeleton_horse.death` (0.75) for everyone | 1-30 min (5 min) | Timer only -> Midgame |
+| Midgame | `entity.skeleton_horse.death` (0.75) for everyone. If anyone online is DEAD, one random ALIVE player gets a Membrance Flame. `Round` +1. Time steps | 1-30 min, unlimited or instant (1 min) | Timer, or stew skip -> Round. Instant starts the next Round straight away |
+
+- **Warnings** (Pregame and Midgame): at 60, 30 and 10 seconds left, everyone hears `entity.chicken.death` and sees "Round begins in x seconds" (red) in the action bar for 5 s.
+- **Stew skip** (Pregame and Midgame): eating a Middling Stew marks that ALIVE player. When every online ALIVE player has eaten one this state, it ends at once. Detected by advancement `skelesiege:game/stew_eaten` (`consume_item` trigger).
+- **Death** (ALIVE players while a game is running; deaths in the Lobby don't count): there is no death screen (`gamerule immediate_respawn true`) and `gamerule keep_inventory true` stops items spilling. The player goes to DEAD, and everyone sees "*name* has died!" (aqua) / "x players remain" (red) for 3 s and hears `entity.blaze.death` (0.5).
+- **Game Over**: when no ALIVE player is online (the last one died or left), everyone sees **Game Over!** (red) / "lasted x rounds" (gray, number red) for 5 s and hears `entity.iron_golem.death` (0.5), then the game returns to Lobby.
 
 ### Sounds
 - All sounds are in the note block category (`record`), volume 1. Craft and mining sounds play at the player and are heard by everyone nearby (about 16 blocks). Revive sounds play to every player.
@@ -288,7 +317,7 @@ Install and `/reload` the same way as the map maker below. `/function skelesiege
 - Counted with the mined-block stat `skelesiege.mined_powder` and handed out by `skelesiege:tick`.
 - `data/minecraft/loot_table/blocks/white_concrete_powder.json` overrides vanilla so ALIVE players get no normal drop. Anyone else (and explosions or `destroy` fills) still gets vanilla drops.
 - **Membrance Flame**: a normal fire charge. Right-click a `#skelesiege:can_place_on` block to light a fire there and use it up (clicking the air does nothing).
-  - If a DEAD player is online, the nearest one is set to ALIVE (score only) and teleported to the spawn (the origin armor stand, if an arena is generated). Everyone hears `entity.zombie_villager.converted`.
+  - If a DEAD player is online, the nearest one goes through the formal "to ALIVE" (see Player state). Everyone hears `entity.zombie_villager.converted`.
   - Otherwise everyone hears `entity.ghast.scream` at pitch 0.5 and the user is told *"Drink with me- today's gone by..."*. The flame is still used up.
   - Detected by advancement `skelesiege:item/membrance_flame` (`item_used_on_block` trigger).
   - The fire behaves as vanilla: it can spread to flammable blocks (logs, planks, wool) unless fire spread is turned off with a gamerule. It isn't in `can_destroy`, so players in adventure mode can't punch it out.
