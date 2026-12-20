@@ -146,77 +146,153 @@
         - happens when all living players die
         - transition from current state to lobby
         - player deaths while in "lobby" mode do not count
+- Nominal plan
+    - items + crafting
+    - effects
+        - STR, REGEN, SATURATION, ABSORPTION
+        - based on state
+        - includes axe, stew, kazie*2, armor, planks/wool
+    - state machine
+        - lobby, pregame, round, midgame
+        - player transitions between SM and own states
+        - update scoreboard for players/round
+        - update title/action bar for start/over/death/warning
+        - timing configs (pregame, round, midgame)
+        - stew effect and flame handout
+        - EXTRA: handle gamerule setting here
+        - EXTRA: handle spawn visibilty/etc
+    - simple soldier spawn
+        - solider dmg/health/looks
+        - conditions (SM and cap) and rate
+        - kazie effect on throw (+ general attack and damage tests)
+    - scavenge mechanics (i.e. finish supply acquire)
+    - erosion mechanics (timing, types, flows)
+    - push mechanics
+        - conditional
+        - select + move ahead
+        - replace blocks behind
+        - TP out entities (and noises)
+        - THEN: (timing, effectors)
 
-## Next Feature(s)
+## Simplify
+- Mapmaker
+    - keep current features
+    - add "uses allowed blocks" check to all types/preset saves
+        - all blocks must be within "can_destroy", "can_place_on", or "no_interact" nbts (see root)
+        - filler blocks (e.g. air) and variants (e.g. torch vs wall torch) allowed
+- Player State
+    - keep current features (e.g. ALIVE, DEAD, LOBBY)
 - Scoreboard
-    - scoreboard "Skele Siege" in bold red
-        - "Players" score (in gold)
-        - "Gold" score (in gold)
-- Items (each item has command to get it directly)
-    - Note: re-use previous destroy/place on tags
-    - Supplies (gold w/o italics/bold, purple lore)
-        - Malleable Gold
+    - keep current features (Skele Siege board with Players/Gold)
+- Items
+    - each item has "can_destroy" and "can_place_on" tags (based on new nbts- replace old tag lists)
+    - items cannot iteract with blocks in "no_interact" nbt
+    - each item has command to get it directly
+    - Tools (aqua, no italics/bold, purple lore)
+        - Sturdy Pickaxe
+            - iron pickaxe (breakable, standard durability)
+            - gives 100% Knockback resist
+            - Knockback I (no glint)
+            - lore (see below- lines begin with '>')
+                - \> N-block: Craft Armor
+                - \> Hold: +1 Dmg, KB-Reflow
+        - Sharp Axe
+            - iron axe (breakable, standard durability)
+            - lore (see below- lines begin with '>')
+                - \> N-block: Craft Potion
+                - \> Hold: +1 Dmg, STR-Rebuff
+        - Solid Shovel
+            - iron shovel (breakable, standard durability)
+            - lore (see below- lines begin with '>')
+                - \> N-block: Craft Wall III
+                - \> Hold: +1 Dmg
+        - Middling Stew
+            - suspicious stew (no effect)
+            - can always eat, consume bowl on eating
+            - lore (see below- lines begin with '>')
+                - \> Eat: Start Round
+                - \> Hold: +1 Regen
+    - Supplies (gold, no italics/bold, purple lore)
+        - Shiny Gold
             - raw gold
             - lore (see below- lines begin with '>')
-                - \> N-Block: +5 Gold
-        - Tough Clay
-            - clayball
+                - \> N-block: +5 Gold
+        - Crushed Pebbles
+            - melon seeds
             - lore (see below- lines begin with '>')
-                - \> N-Block: Craft 16 Wall III
-    - Crafted Items (red w/o italics/bold, purple lore)
+                - \> N-block: Craft Wall I
+        - Chipped Iron
+            - iron nugget
+            - lore (see below- lines begin with '>')
+                - \> N-block: +1 Gold
+        - Broken Hilt
+            - stick
+            - lore (see below- lines begin with '>')
+                - \> N-block: Craft Dim Torch
+    - Equipment (red, no italics/bold, purple lore)
         - Hearty Armor
-            - iron armor
-            - gives +20 health boost
-            - gives +0 armor points
+            - iron chestplate (breakable, standard durability)
+            - +20 Health Boost, +0 armor points (on wearing)
             - lore (see below- lines begin with '>')
                 - \> Wear: +1 Regen, +20 Health
         - Kazie Potion
-            - splash potion (same color as fire resistance)
-            - gives 1 minute of unused effect (e.g. hero of the village)
-                - should have same splash range as usual splash potion
-            - stackable (up to 64)
+            - splash potion (fire resistance coloring)
+            - no effect, stackable (up to 64)
             - lore (see below- lines begin with '>')
-                - \> Throw: +4 AoE Dmg, Restoration
-                - \> Hold: Insta drink (Restoration)
-                - \> (Restoration: +20 Shield, 10s Strength Buff)
+                - \> Throw: AoE Dmg, STR + HLTH
+                - \> Inventory: Auto STR + HLTH
         - Wall III
             - polished andesite
             - lore (see below- lines begin with '>')
-                - \> Place: 3-layered obstacle
+                - \> Place: 3-layer barrier
+        - Wall I
+            - gravel
+            - lore (see below- lines begin with '>')
+                - \> Place: 1-layer barrier
+        - Dim Torch
+            - soul torch
+            - lore (see below- lines begin with '>')
+                - \> Place: 1-layer lighting
+    - Special (light purple, no italics/bold, purple lore)
+        - Membrance Flame
+            - fire charge
+            - lore (see below- lines begin with '>')
+                - \> Place: Revive Player
 - Crafting
-    - click noteblock w/ Malleable Gold in mainhand
-        - consume 1 malleable gold
-        - increment "Gold" score on "Skele Siege" by 5
-        - play "horse_armor.unequip" to executing player
-    - click noteblock w/ Tough Clay in mainhand
-        - consume 1 tough clay
-        - give executing player 16 Wall III items
-        - play "stonecutter.take_result" at 0.75 pitch to executing player
-    - click noteblock w/ Sturdy Pickaxe in mainhand
-        - if 5+ Gold in scoreboard
-            - give executing player 1 Hearty Armor
-            - play "anvil.place" at 0.5 pitch to executing player
-            - subtract 5 Gold from scoreboard
+    - keep noteblock "craft on click" feature
+    - note: edit all sounds to be heard by all nearby players
+    - keep "replace/repair tools and stew" mechanic (given new item replacements)
+        - re-use sounds + sound rules
+    - keep "pick/axe/shovel craft" mechanics (given new item replacements)
+        - re-use sounds/message + sound/message rules
+        - maintain costs at 5 gold for armor/potion/wall III
+    - keep/re-use "gold to scoreboard" mechanic (given new item replacements)
+    - click with crushed pebbles
+        - consume 1 crushed pebbles
+        - give 1 Wall I to executing player
+        - play "gravel.break" sound at pitch 1.0 at executing player for all nearby players
+    - click with chipped iron
+        - consume 1 chipped iron
+        - increment scoreboard gold counter by 1
+        - play same sound effect used for shiny gold craft at executing player for all nearby players
+    - click with broken hilt
+        - consume 1 broken hilt
+        - give 1 Dim torch to executing player
+        - play "flintandsteel.use" sound at pitch 1.0 at executing player for all nearby players
+- Scavenging
+    - remove scavenge mechanics for gold ore and light gray concrete powder
+    - replace old mechanics with one for breaking white concrete powder
+        - gives 1 "Shiny Gold" per broken powder
+        - play "anvil.place" sound at pitch 2.0 at executing player for all nearby players
+    - upon using a fire charge (ie membrance flame)
+        - if at least one player in DEAD state is online
+            - switch nearest DEAD player to alive
+            - teleport said player to spawn (ie armor stand in arena)
+            - play "zombie.convert" sound and pitch 1.0 to all players
         - else
-            - play "fire.extinguish" at 0.5 pitch to executing player
-            - tell executing player (with skele siege header): Requires 5 Gold to craft (text in red)
-    - click noteblock w/ Sharp Axe in mainhand
-        - if 5+ Gold in scoreboard
-            - give executing player 4 Kazie Potion
-            - play "brewing_stand.brew" at 1.5 pitch to executing player
-            - subtract 5 Gold from scoreboard
-        - else
-            - play "fire.extinguish" at 0.5 pitch to executing player
-            - tell executing player (with skele siege header): Requires 5 Gold to craft (text in red)
-    - click noteblock w/ Solid Shovel in mainhand
-        - if 5+ Gold in scoreboard
-            - give executing player 4 Wall III
-            - play "stonecutter.take_result" at 0.75 pitch to executing player
-            - subtract 5 Gold from scoreboard
-        - else
-            - play "fire.extinguish" at 0.5 pitch to executing player
-            - tell executing player (with skele siege header): Requires 5 Gold to craft (text in red)
-
+            - play "ghast.scream" at pitch 0.5 to all players
+            - show text messages to executing player (with "Skele Siege" header) (light purple, italics)
+                - "Drink with me- today's gone by..."
 
 ## Gameplay
 Install and `/reload` the same way as the map maker below. `/function skelesiege:help` lists every command.
