@@ -5,25 +5,25 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "minecraft:raw_gold",
+          "name": "minecraft:iron_nugget",
           "modifier": {
             "components": {
               "minecraft:custom_name": {
-                "text": "Malleable Gold",
+                "text": "Chipped Iron",
                 "color": "gold",
                 "italic": false,
                 "bold": false
               },
               "minecraft:lore": [
                 {
-                  "text": "> N-Block: +5 Gold",
+                  "text": "> N-block: +1 Gold",
                   "color": "dark_purple",
                   "italic": false
                 }
               ],
               "minecraft:custom_data": {
                 "skelesiege": {
-                  "item": "malleable_gold",
+                  "item": "chipped_iron",
                   "tool": false
                 }
               },

@@ -12,7 +12,10 @@
     "minecraft:lapis_block",
     "minecraft:note_block",
     "minecraft:obsidian",
+    "minecraft:polished_basalt",
+    "minecraft:reinforced_deepslate",
     "minecraft:stone",
-    "minecraft:stone_bricks"
+    "minecraft:stone_bricks",
+    "minecraft:tuff"
   ]
 }

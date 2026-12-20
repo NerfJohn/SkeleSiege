@@ -5,25 +5,25 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "minecraft:clay_ball",
+          "name": "minecraft:gravel",
           "modifier": {
             "components": {
               "minecraft:custom_name": {
-                "text": "Tough Clay",
-                "color": "gold",
+                "text": "Wall I",
+                "color": "red",
                 "italic": false,
                 "bold": false
               },
               "minecraft:lore": [
                 {
-                  "text": "> N-Block: Craft 16 Wall III",
+                  "text": "> Place: 1-layer barrier",
                   "color": "dark_purple",
                   "italic": false
                 }
               ],
               "minecraft:custom_data": {
                 "skelesiege": {
-                  "item": "tough_clay",
+                  "item": "wall_i",
                   "tool": false
                 }
               },

@@ -16,12 +16,12 @@
               },
               "minecraft:lore": [
                 {
-                  "text": "> N-Block: Craft Kazie Potion",
+                  "text": "> N-block: Craft Potion",
                   "color": "dark_purple",
                   "italic": false
                 },
                 {
-                  "text": "> Hold: +1 Dmg, Dmg Enhance (+1 Dmg w/ Strength Buff)",
+                  "text": "> Hold: +1 Dmg, STR-Rebuff",
                   "color": "dark_purple",
                   "italic": false
                 }

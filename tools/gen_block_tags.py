@@ -2,13 +2,19 @@
 
 Usage (from the repo root):  python tools/gen_block_tags.py
 
-Reads   data/skelesiege/structure/lists/can_destroy_can_place_on.nbt
-        data/skelesiege/structure/lists/can_place_on.nbt
-Writes  data/skelesiege/tags/block/can_destroy.json   (blocks in the first list)
-        data/skelesiege/tags/block/can_place_on.json  (#can_destroy + blocks in the second list)
+Reads   data/skelesiege/structure/lists/can_destroy.nbt    blocks that can be broken (and placed on)
+        data/skelesiege/structure/lists/can_place_on.nbt   blocks that can only be placed on
+        data/skelesiege/structure/lists/no_interact.nbt    blocks players can't touch at all
+Writes  data/skelesiege/tags/block/can_destroy.json   (first list)
+        data/skelesiege/tags/block/can_place_on.json  (#can_destroy + second list)
+        data/skelesiege/tags/block/map_allowed.json   (#can_place_on + third list + air), used by
+                                                     the map editor's block check
 
 Each structure's palette is the list: block states are ignored, air/structure_void are skipped.
+Wall-mounted variants (torch -> wall_torch, sign -> wall_sign, ...) are added automatically.
+A block in more than one list is an error.
 """
+
 import gzip, io, json, os, struct
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -52,6 +58,25 @@ def palette(name):
     return sorted(ids)
 
 
+# Wall-mounted block for each floor block that has one (the item places either).
+def variants(ids):
+    out = []
+    for b in ids:
+        name = b.split(":", 1)[1]
+        v = None
+        if name == "torch": v = "wall_torch"
+        elif name.endswith("_torch"): v = name[:-len("torch")] + "wall_torch"
+        elif name.endswith("_hanging_sign"): v = name[:-len("hanging_sign")] + "wall_hanging_sign"
+        elif name.endswith("_sign") and not name.endswith("_wall_sign"): v = name[:-len("sign")] + "wall_sign"
+        elif name.endswith("_banner") and not name.endswith("_wall_banner"): v = name[:-len("banner")] + "wall_banner"
+        elif name.endswith("_coral_fan"): v = name[:-len("fan")] + "wall_fan"
+        elif name.endswith(("_head", "_skull")) and "_wall_" not in name:
+            i = name.rindex("_"); v = name[:i] + "_wall" + name[i:]
+        if v and "minecraft:" + v not in ids:
+            out.append("minecraft:" + v)
+    return sorted(ids + out)
+
+
 def write(name, values):
     with open(os.path.join(TAGS, name), "w", newline="\n") as out:
         json.dump({"replace": False, "values": values}, out, indent=2)
@@ -59,7 +84,15 @@ def write(name, values):
     print(f"{name}: {len(values)} entries")
 
 
-destroy = palette("can_destroy_can_place_on.nbt")
-place_only = [b for b in palette("can_place_on.nbt") if b not in destroy]
-write("can_destroy.json", destroy)
-write("can_place_on.json", ["#skelesiege:can_destroy"] + place_only)
+lists = {n: palette(n + ".nbt") for n in ("can_destroy", "can_place_on", "no_interact")}
+names = list(lists)
+for i, a in enumerate(names):
+    for b in names[i + 1:]:
+        both = sorted(set(lists[a]) & set(lists[b]))
+        if both:
+            raise SystemExit(f"error: in both {a} and {b}: {', '.join(both)}")
+
+write("can_destroy.json", variants(lists["can_destroy"]))
+write("can_place_on.json", ["#skelesiege:can_destroy"] + variants(lists["can_place_on"]))
+write("map_allowed.json", ["#skelesiege:can_place_on"] + variants(lists["no_interact"]) +
+      ["minecraft:air", "minecraft:cave_air"])

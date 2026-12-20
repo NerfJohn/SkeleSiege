@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "#skelesiege:can_place_on",
+    "minecraft:black_concrete",
+    "minecraft:black_stained_glass",
+    "minecraft:black_terracotta",
+    "minecraft:air",
+    "minecraft:cave_air"
+  ]
+}

@@ -7,11 +7,13 @@ scoreboard players set #19 skelesiege 19
 # Player state: 0 (or unset) = LOBBY, 1 = ALIVE, 2 = DEAD. Set with skelesiege:player/set_state.
 scoreboard objectives add skelesiege.state dummy
 data modify storage skelesiege:data states set value {lobby:0,alive:1,dead:2}
-# Blocks mined (stats), turned into supplies for ALIVE players by skelesiege:tick.
-scoreboard objectives add skelesiege.mined_clay minecraft.mined:minecraft.light_gray_concrete_powder
-scoreboard objectives add skelesiege.mined_gold minecraft.mined:minecraft.gold_ore
+# Blocks mined (stat), turned into Shiny Gold for ALIVE players by skelesiege:tick.
+scoreboard objectives add skelesiege.mined_powder minecraft.mined:minecraft.white_concrete_powder
+# Old mining stats (gold ore / light gray concrete powder), no longer used.
+scoreboard objectives remove skelesiege.mined_clay
+scoreboard objectives remove skelesiege.mined_gold
 # Item ids accepted by skelesiege:item/give (each has a loot table at skelesiege:item/<id>).
-data modify storage skelesiege:data items set value {sturdy_pickaxe:1b,sharp_axe:1b,solid_shovel:1b,middling_stew:1b,malleable_gold:1b,tough_clay:1b,hearty_armor:1b,kazie_potion:1b,wall_iii:1b}
+data modify storage skelesiege:data items set value {sturdy_pickaxe:1b,sharp_axe:1b,solid_shovel:1b,middling_stew:1b,shiny_gold:1b,crushed_pebbles:1b,chipped_iron:1b,broken_hilt:1b,hearty_armor:1b,kazie_potion:1b,wall_iii:1b,wall_i:1b,dim_torch:1b,membrance_flame:1b}
 
 # Sidebar "Skele Siege": fake players Players (ALIVE count, updated by set_state) and Gold (shared, kept across reloads).
 scoreboard objectives add skelesiege.sidebar dummy
@@ -52,6 +54,8 @@ execute unless data storage skelesiege:pieces lib.presets run data modify storag
 # Keep the arena, editor and both libraries loaded so fills/clones always work.
 forceload add -16 -16 111 15
 forceload add 9984 -16 10111 15
+# Scratch copy of the editor for the block check (z 32..42, same x as the editor).
+forceload add 9984 32 10111 47
 forceload add 20000 0 20143 24
 forceload add 30000 0 30099 48
 

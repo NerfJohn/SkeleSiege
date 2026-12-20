@@ -16,7 +16,7 @@
               },
               "minecraft:lore": [
                 {
-                  "text": "> Eat: Start round",
+                  "text": "> Eat: Start Round",
                   "color": "dark_purple",
                   "italic": false
                 },

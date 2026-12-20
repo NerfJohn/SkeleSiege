@@ -2,4 +2,4 @@
 execute unless score Gold skelesiege.sidebar matches 5.. run return run function skelesiege:craft/internal/need_gold
 scoreboard players remove Gold skelesiege.sidebar 5
 $function skelesiege:craft/internal/give_count {id:"$(id)",count:$(count)}
-$playsound minecraft:$(sound) record @s ~ ~ ~ 1 $(pitch) 1
+$playsound minecraft:$(sound) record @a ~ ~ ~ 1 $(pitch)

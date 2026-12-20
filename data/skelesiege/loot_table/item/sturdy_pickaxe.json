@@ -16,12 +16,12 @@
               },
               "minecraft:lore": [
                 {
-                  "text": "> N-Block: Craft Hearty Armor",
+                  "text": "> N-block: Craft Armor",
                   "color": "dark_purple",
                   "italic": false
                 },
                 {
-                  "text": "> Hold: +1 Dmg, KB-Return (KB-Resist + KB-I)",
+                  "text": "> Hold: +1 Dmg, KB-Reflow",
                   "color": "dark_purple",
                   "italic": false
                 }

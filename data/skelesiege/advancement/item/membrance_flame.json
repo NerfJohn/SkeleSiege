@@ -1,0 +1,21 @@
+{
+  "criteria": {
+    "use": {
+      "trigger": "minecraft:item_used_on_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:match_tool",
+          "predicate": {
+            "items": "minecraft:fire_charge",
+            "predicates": {
+              "minecraft:custom_data": "{skelesiege:{item:\"membrance_flame\"}}"
+            }
+          }
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "skelesiege:item/membrance_flame"
+  }
+}
