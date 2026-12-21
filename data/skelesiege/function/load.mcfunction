@@ -34,6 +34,11 @@ gamerule spawn_monsters false
 scoreboard objectives add skelesiege.life dummy
 scoreboard objectives add skelesiege.kills minecraft.killed:minecraft.skeleton
 scoreboard objectives add skelesiege.threw minecraft.used:minecraft.splash_potion
+# Spawn push (skelesiege:push/tick): kills since the last tick (summed into #push_kills), the countdown (#push, ticks,
+# full = #push_max = 3 min) and pause credit (#push_pause, ticks). Kept across /reload.
+scoreboard objectives add skelesiege.push_kills minecraft.killed:minecraft.skeleton
+scoreboard players set #push_max skelesiege 3600
+execute unless score #push skelesiege matches -2147483648.. run function skelesiege:push/internal/reset
 # Game state machine (skelesiege:game/*). #state: 0 = Lobby, 1 = Pregame, 2 = Round, 3 = Midgame.
 # #timer: ticks left in the state (-1 = unlimited). #tod: time of day step (0 day, 1 night, 2 sunrise).
 execute unless score #state skelesiege matches 0.. run scoreboard players set #state skelesiege 0

@@ -168,47 +168,30 @@
         - replace blocks behind
         - TP out entities (and noises)
         - THEN: (timing, effectors)
+    - NOTE: fix relog issue for allowing sessioned games
 
 ## Simplify
-- Erosion ticks
-    - goes off every 10 seconds in Round and Midgame states
-    - timer reset on entering Pregame state
-    - rotates between "regular" and "resist" tick (starting with regular)
-        - resist ticks include regular tick
-        - i.e. regular tick every 10 seconds, resist tick every 20 seconds (aligned)
-    - during regular tick
-        - apply typical erosion
-        - apply critical erosion
-    - during resist tick
-        - (apply regular tick- include logs/wool in 'typical' erosion this time)
-        - apply upper erosion
-        - apply environment erosion
-- Erosion types
-    - typical
-        - box around entity (~-1 ~-1 ~-1 to ~1 ~2 ~1)
-        - affects "can_destroy" blocks (excluding logs, wool)
-    - critical
-        - around entity head (~-1 ~1 ~-1 to ~1 ~1 ~1)
-        - affects "can_destroy" blocks (excluding logs, wool)
-    - upper
-        - above typical (~-1 ~3 ~-1 to ~1 [roof] ~1)
-        - affects all "can_destroy" blocks
-    - environment
-        - "axis" beams of entity head
-            - ~-1 ~1 ~ to ~1 ~1 ~
-            - ~ ~1 ~-1 to ~ ~1 ~1
-            - ~ ~-1 ~ to ~ ~2 ~
-        - affects certain "can_place_on" blocks
-    - (erosions applied to/at skele soldiers)
-- Special Erosions (unmentioned "can_destroy" blocks turned to air in 1 regular tick)
-    - Wall Progression: Polished Andesite -> Andesite -> Gravel -> Air
-    - Log Progression: Spruce Log -> Oak Log -> Birch Log -> Air
-    - Planks Progression: Spruce Planks -> Oak Planks -> Jungle Planks -> Air
-    - Wool Progression: Red Wool -> Gray Wool -> Black Wool -> Air
-    - Enviroment Erosions (these DO NOT end with air):
-        - Stone -> Cobblestone
-        - Grass -> Coarse Dirt
-        - Stone Bricks -> Cracked Stone Bricks
+- Push mechanic
+    - moves spawn to the next available obsidian block (i.e. x+1)
+    - also moves banner with the armor stand/spawn
+    - replaces air and prev banner (within arena) with black glass at previous x-cord
+    - replaces can_destory blocks (within arena) with black terracotta (ie no_iteract block) at previous x-cord
+    - teleports players/entities within prev x-cord to new spawn location (to prevent suffocation)
+    - plays "wither.spawn" to all players
+    - silently cancel all effects if no obsidian to go to
+- Push Conditions
+    - "push" countdown timer
+        - triggers push mechanic upon hitting 0, then resets
+        - by default, counts down every 3 minutes
+        - only active during round state, reset by entering pregame or lobby state (value preserved across midgame state)
+    - timer slowed down by player kills
+        - collective player kill score
+        - pause countdown for 1 second per every collective [max cap of skele soldier] kills
+    - sped up by advancing enemies
+        - if enemy is 8 blocks past spawn's x-cord (e.g. spawn at x=0, trigger if enemy at x>=8)
+        - if condition is true, subtract 1/3 of the timer per second (i.e. if constant, push every 3 seconds)
+- Misc
+    - spawn location + pushed by blocks reset with map during lobby state
 
 ## Gameplay
 Install and `/reload` the same way as the map maker below. `/function skelesiege:help` lists every command.
@@ -246,9 +229,9 @@ Install and `/reload` the same way as the map maker below. `/function skelesiege
 
 | State | On entry | Length (default) | Ends |
 |---|---|---|---|
-| Lobby | Day. Every skeleton is killed. Everyone to LOBBY | - | `game/start` |
-| Pregame | Day. Everyone to ALIVE. `Gold` and `Round` set to 0. Erosion timer reset. Title **Skele Siege** / *by NerfJohn* (5 s) and `block.anvil.use` (0.5) for everyone | 1-30 min or unlimited (unlimited) | Timer, or stew skip -> Round |
-| Round | Time steps. `Players` recounted. Skele Soldiers spawn (only in this state). Title "Round x" (red, 3 s, x = `Round` + 1) and `entity.skeleton_horse.death` (0.75) for everyone | 1-30 min (5 min) | Timer only -> Midgame |
+| Lobby | Day. Every skeleton is killed. Push timer reset. Everyone to LOBBY | - | `game/start` |
+| Pregame | Day. Everyone to ALIVE. `Gold` and `Round` set to 0. Erosion and push timers reset. Title **Skele Siege** / *by NerfJohn* (5 s) and `block.anvil.use` (0.5) for everyone | 1-30 min or unlimited (unlimited) | Timer, or stew skip -> Round |
+| Round | Time steps. `Players` recounted. Skele Soldiers spawn and the push timer counts (only in this state). Title "Round x" (red, 3 s, x = `Round` + 1) and `entity.skeleton_horse.death` (0.75) for everyone | 1-30 min (5 min) | Timer only -> Midgame |
 | Midgame | Skele Soldiers already out stay. `entity.skeleton_horse.death` (0.75) for everyone. If anyone online is DEAD, one random ALIVE player gets a Membrance Flame. `Round` +1. Time steps | 1-30 min, unlimited or instant (1 min) | Timer, or stew skip -> Round. Instant starts the next Round straight away |
 
 - **Warnings** (Pregame and Midgame): at 60, 30 and 10 seconds left, everyone hears `entity.chicken.death` and sees "Round begins in x seconds" (red) in the action bar for 5 s.
@@ -260,6 +243,17 @@ Install and `/reload` the same way as the map maker below. `/function skelesiege
 - An invisible, invulnerable marker armor stand without gravity (`skelesiege_origin`), standing on the start obsidian. Placed when the arena is generated (`map/internal/place_origin`). An arena generated before this change keeps its old visible stand until it is generated again.
 - In the same block, a brown banner with a white skull and a gray border, facing +x (towards the rest of the arena). Brown banners are on the `no_interact` list, so players can't break it.
 - ALIVE players and Skele Soldiers start here.
+- The spawn moves forward along the path during the game (see Spawn push) and stays where it got to after the game ends. Generating the arena again in the Lobby puts it back at the start.
+
+### Spawn push
+- Run by `skelesiege:push/tick`. A countdown (`#push skelesiege`, ticks, full = `#push_max` = 3600, 3 min) counts only in Round, keeps its value through Midgame, and is reset to full by Pregame and Lobby. At 0 it pushes the spawn and starts again from full.
+- **Slowdown**: every skeleton a player kills in Round counts (`skelesiege.push_kills`, summed into `#push_kills`). Each time the players reach the soldier cap (15 + 5 per ALIVE player, 35 at most) together, that many kills are used up for 1 s (20 ticks) of pause (`#push_pause`). While paused, the normal 1-per-tick countdown stops.
+- **Speedup**: while any Skele Soldier's feet are 8 or more blocks past the spawn's x (spawn at x=0: soldier at x >= 8), the countdown also loses 60 per tick (1/3 of the full timer per second, so a push about every 3 s). This applies during a pause too.
+- **Push** (`push/internal/advance`): the next obsidian at x+1 continuing the path (same y/z, or one of y±1 / z±1), inside the interior and before the end wall. If several qualify, one is picked at random. If none does, nothing happens (the timer still restarts).
+  - The origin stand moves onto it, with the banner. A `#skelesiege:can_destroy` block just above the new banner becomes air.
+  - The old column's interior (y -63..-48, z -4..4): the old banner and air become black stained glass, `#skelesiege:can_destroy` blocks become black terracotta. Everything else (obsidian, place-on and no-interact blocks) is left. Both new blocks are `no_interact`.
+  - Players (not spectators) and other entities (not markers or the stand) touching the old column are teleported to the new spawn, facing +x.
+  - Everyone hears `entity.wither.spawn` (1.0).
 
 ### Skele Soldiers
 - Skeletons tagged `skelesiege_soldier`: 9 health, 1 attack damage, follow range 100 (they find players up to 100 blocks away), no name shown. They never despawn.
