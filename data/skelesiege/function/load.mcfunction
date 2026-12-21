@@ -3,6 +3,8 @@ scoreboard objectives add skelesiege dummy
 # Constants: #12 = library z spacing, #19 = library layer (y) spacing.
 scoreboard players set #12 skelesiege 12
 scoreboard players set #19 skelesiege 19
+# #5 = extra Skele Soldiers allowed per ALIVE player.
+scoreboard players set #5 skelesiege 5
 
 # Player state: 0 (or unset) = LOBBY, 1 = ALIVE, 2 = DEAD. Set with skelesiege:player/set_state.
 scoreboard objectives add skelesiege.state dummy
@@ -22,6 +24,16 @@ scoreboard objectives add skelesiege.health health
 gamerule natural_health_regeneration false
 # Broken blocks drop nothing (supplies like Shiny Gold are given straight to the inventory instead).
 gamerule block_drops false
+# Mobs drop nothing and can't grief, and nothing spawns naturally: drops and spawns only come from the game.
+gamerule mob_drops false
+gamerule mob_griefing false
+gamerule spawn_mobs false
+gamerule spawn_monsters false
+# Skele Soldiers (skelesiege:enemy/tick): lifetime in ticks (back to spawn at 600), kills per player (scavenge roll at 50),
+# and splash potions thrown (the latest thrower gets kill credit for Kazie damage).
+scoreboard objectives add skelesiege.life dummy
+scoreboard objectives add skelesiege.kills minecraft.killed:minecraft.skeleton
+scoreboard objectives add skelesiege.threw minecraft.used:minecraft.splash_potion
 # Game state machine (skelesiege:game/*). #state: 0 = Lobby, 1 = Pregame, 2 = Round, 3 = Midgame.
 # #timer: ticks left in the state (-1 = unlimited). #tod: time of day step (0 day, 1 night, 2 sunrise).
 execute unless score #state skelesiege matches 0.. run scoreboard players set #state skelesiege 0

@@ -170,78 +170,38 @@
         - THEN: (timing, effectors)
 
 ## Simplify
-- Player Transitions
-    - Formal "to ALIVE"
-        - set to adventure mode
-        - clear inventory/xp
-        - teleport to arena's spawn
-        - set as ALIVE
-    - Formal "to DEAD"
-        - set to spectator mode
-        - clear inventory/xp
-        - teleport to random ALIVE player (or lobby if no ALIVE players)
-        - set as DEAD
-    - Formal "to LOBBY"
-        - set to adventure mode
-        - clear inventory/xp
-        - teleport to lobby
-        - set as LOBBY
-- Game State Machine
-    - Lobby (start state)
-        - players are in lobby selecting map/settings/etc
-        - joining players (new or old) sent through formal to Lobby scheme
-        - defined "lobby" position (command to set position of lobby tp point)
-        - time is "daylight"
-        - exited with command to start game (map must be generated into arena)
-    - Pregame
-        - entered from Lobby state
-        - time is daylight
-        - all players set from LOBBY to ALIVE (formally)
-        - set title to "Skele Siege" (red bold/underlined), subtitle "by NerfJohn" (gray italicized) (for 5 seconds, then fade)
-        - timed state
-            - 1 minute to 30 minutes (in 1 minute intervals- or "unlimited")
-            - warning on 1 minute, 30 second, and 10 second marks
-            - warnings use "chicken.death" sound at all players for all players
-            - action bar reads "Round begins in 'x' seconds" (red, up for 5 seconds)
-        - timer ending (or all ALIVE eat stew) goes to Round state
-        - set scoreboard
-            - Players = # of ALIVE players
-            - Gold = 0
-            - Round = 0 (colored blue)
-    - Round
-        - time is stepped
-        - timed state (CANNOT be skipped via stew)
-            - 1 minute to 30 minutes (in 1 minute intervals)
-            - no warnings when time is running out
-        - update Players score upon start of round
-    - Midgame
-        - if at least one DEAD player, give random ALIVE player membrance flame (at most 1 flame given out)
-        - increment "Round" score on scoreboard if one ALIVE player
-        - time is stepped
-        - timed state
-            - 1 minute to 30 minutes (in 1 minute intervals- or "unlimited")
-            - warning on 1 minute, 30 second, and 10 second marks
-            - warnings use "chicken.death" sound at all players for all players
-            - action bar reads "Round begins in 'x' seconds" (red, up for 5 seconds)
-        - timer ending (or all ALIVE eat stew) goes to Round state
-- Misc.
-    - if in timed state, eating middling stew can skip it
-        - skip if all ALIVE players have eaten the stew
-        - check upon next eat event (i.e. don't count offline ALIVE players)
-    - time given states "daylight", "night", and "sunrise"
-        - when stepped, stepped in day/night/sunrise order
-    - if player dies
-        - title "[username] has died!" in cyan, substitle "[x] players remain" (red) (for 3 seconds, fade) (to all players)
-        - dead player run through "to DEAD" (disable death screen)
-        - play sound "blaze.death" pitch 0.5 to all players
-        - if last ALIVE player
-            - title "Game Over!" to all players (red), subtitle "lasted 'x' rounds" (gray, number is red) (for 5 seconds, fade) (to all players)
-            - "iron_golem.death" pitch 0.5 sound to all players
-            - to Lobby state
-    - command to formally 'to ALIVE' a player
-    - commands for setting timer event configs
-    - membrance flame uses formal 'to ALIVE' to revive a player
-
+- Arena Spawn
+    - invisible/invulnerable/marker armor stand w/o gravity
+    - banner placed on obsidian wherer armor stand is
+        - brown banner, white skull pattern, gray border pattern
+        - facing positive 'x' (towards rest of arena)
+        - banners a "no interact" block (ie on no_interact list)
+        - placed at same time as armor stand
+- Skele Soldier
+    - skeleton w/ 9 health and 1 attack damage
+    - unbreakable iron sword/helmet/chestplate (all set to +0 armor/damage)
+    - hide name of entity, increase player detection range to 100
+    - if splashed by kazie potion
+        - take 4 damage (insta-kill for skele soldier, may not be for future enemies)
+- Spawn Mechanics
+    - skele soldiers spawn at arena spawn (given conditions)
+        - must be "Round" state
+        - must be less than "15 + 5x" skele soldiers already in arena (x = number of ALIVE players, max of 35)
+        - 200ms spawning cooldown (i.e. 5 spawns per second max)
+    - skele soldiers teleported back to spawn
+        - when skele soldier is alive for 30 seconds
+        - per soldier timer reset upon teleportation
+- Scavenge
+    - per player kill counter
+    - roll for scavenged item for player per 50 kills
+        - 40% chance of giving player crushed pebbles
+        - 25% chance of giving player chipped iron
+        - 25% chance of giving player broken hilt
+        - 10% chance of giving player nothing
+    - count reset (per player) after player gets 50 kills
+- Gamerules
+    - disable mob drops and griefing (drops only come from intentional game design)
+    - disable mob spawning (spawns only come from intentional game design)
 
 ## Gameplay
 Install and `/reload` the same way as the map maker below. `/function skelesiege:help` lists every command.
@@ -263,11 +223,11 @@ Install and `/reload` the same way as the map maker below. `/function skelesiege
 
 ### Player state
 - Stored in scoreboard `skelesiege.state`: `0` (or no score) = LOBBY, `1` = ALIVE, `2` = DEAD. Select with e.g. `@a[scores={skelesiege.state=1}]`.
-- Every change goes through a formal transition (`skelesiege:player/internal/to_<state>`), which empties the inventory and XP:
+- Every change goes through a formal transition (`skelesiege:player/internal/to_<state>`), which empties the inventory and XP. "To ALIVE" also resets the player's scavenge kill count:
 
 | To | Gamemode | Teleport |
 |---|---|---|
-| ALIVE | adventure | the arena spawn (origin armor stand on the start obsidian), facing +x |
+| ALIVE | adventure | the arena spawn (see Arena spawn), facing +x |
 | DEAD | spectator | a random ALIVE player, or the lobby point if there are none |
 | LOBBY | adventure | the lobby point (no teleport if it was never set) |
 
@@ -279,15 +239,28 @@ Install and `/reload` the same way as the map maker below. `/function skelesiege
 
 | State | On entry | Length (default) | Ends |
 |---|---|---|---|
-| Lobby | Day. Everyone to LOBBY | - | `game/start` |
+| Lobby | Day. Every skeleton is killed. Everyone to LOBBY | - | `game/start` |
 | Pregame | Day. Everyone to ALIVE. `Gold` and `Round` set to 0. Title **Skele Siege** / *by NerfJohn* (5 s) and `block.anvil.use` (0.5) for everyone | 1-30 min or unlimited (unlimited) | Timer, or stew skip -> Round |
-| Round | Time steps. `Players` recounted. Title "Round x" (red, 3 s, x = `Round` + 1) and `entity.skeleton_horse.death` (0.75) for everyone | 1-30 min (5 min) | Timer only -> Midgame |
-| Midgame | `entity.skeleton_horse.death` (0.75) for everyone. If anyone online is DEAD, one random ALIVE player gets a Membrance Flame. `Round` +1. Time steps | 1-30 min, unlimited or instant (1 min) | Timer, or stew skip -> Round. Instant starts the next Round straight away |
+| Round | Time steps. `Players` recounted. Skele Soldiers spawn (only in this state). Title "Round x" (red, 3 s, x = `Round` + 1) and `entity.skeleton_horse.death` (0.75) for everyone | 1-30 min (5 min) | Timer only -> Midgame |
+| Midgame | Skele Soldiers already out stay. `entity.skeleton_horse.death` (0.75) for everyone. If anyone online is DEAD, one random ALIVE player gets a Membrance Flame. `Round` +1. Time steps | 1-30 min, unlimited or instant (1 min) | Timer, or stew skip -> Round. Instant starts the next Round straight away |
 
 - **Warnings** (Pregame and Midgame): at 60, 30 and 10 seconds left, everyone hears `entity.chicken.death` and sees "Round begins in x seconds" (red) in the action bar for 5 s.
 - **Stew skip** (Pregame and Midgame): eating a Middling Stew marks that ALIVE player. When every online ALIVE player has eaten one this state, it ends at once. Detected by advancement `skelesiege:game/stew_eaten` (`consume_item` trigger).
 - **Death** (ALIVE players while a game is running; deaths in the Lobby don't count): there is no death screen (`gamerule immediate_respawn true`) and `gamerule keep_inventory true` stops items spilling. The player goes to DEAD, and everyone sees "*name* has died!" (aqua) / "x players remain" (red) for 3 s and hears `entity.blaze.death` (0.5).
 - **Game Over**: when no ALIVE player is online (the last one died or left), everyone sees **Game Over!** (red) / "lasted x rounds" (gray, number red) for 5 s and hears `entity.iron_golem.death` (0.5), then the game returns to Lobby.
+
+### Arena spawn
+- An invisible, invulnerable marker armor stand without gravity (`skelesiege_origin`), standing on the start obsidian. Placed when the arena is generated (`map/internal/place_origin`). An arena generated before this change keeps its old visible stand until it is generated again.
+- In the same block, a brown banner with a white skull and a gray border, facing +x (towards the rest of the arena). Brown banners are on the `no_interact` list, so players can't break it.
+- ALIVE players and Skele Soldiers start here.
+
+### Skele Soldiers
+- Skeletons tagged `skelesiege_soldier`: 9 health, 1 attack damage, follow range 100 (they find players up to 100 blocks away), no name shown. They never despawn.
+- They carry an unbreakable iron sword, helmet and chestplate with no attribute modifiers (+0 damage, +0 armor). With a sword they fight in melee, and the helmet stops them burning in daylight. They drop nothing.
+- **Spawning** (`skelesiege:enemy/tick`): during Round only, one at a time at the arena spawn (facing +x), at most one every 4 ticks (5 per second), while there are fewer than 15 + 5 per ALIVE player (35 at most).
+- **Return to spawn**: each soldier counts its time out (`skelesiege.life`). At 30 s it's teleported back to the arena spawn and the count restarts. `entity.enderman.teleport` (0.75) plays at the spawn for everyone nearby.
+- **Kazie Potion**: a soldier that gets the potion's hidden Hero of the Village marker (within about 4 blocks of the splash) loses the marker and takes 12 damage (4 in the game's 1:3 scale), which kills it. The kill goes to whoever threw a splash potion most recently (`skelesiege.threw`), so it counts for scavenging.
+- Every skeleton is killed when the game goes back to Lobby (Game Over or `game/stop`).
 
 ### Sounds
 - All sounds are in the note block category (`record`), volume 1. Craft and mining sounds play at the player and are heard by everyone nearby (about 16 blocks). Revive sounds play to every player.
@@ -297,6 +270,7 @@ Install and `/reload` the same way as the map maker below. `/function skelesiege
 - An effect is only cleared and re-given when its level has to change, so holding still never resets it. Effects lost on death or to milk come back on the next tick.
 - `gamerule natural_health_regeneration` is set to `false` on load: health only comes back from Regeneration.
 - `gamerule block_drops` is also set to `false` on load: broken blocks drop nothing. Scavenged supplies (e.g. Shiny Gold) are given straight to the inventory, so they still work.
+- `gamerule mob_drops`, `mob_griefing`, `spawn_mobs` and `spawn_monsters` are set to `false` on load: drops and spawns only come from the game itself.
 
 | Effect | Who | Level |
 |---|---|---|
@@ -313,6 +287,8 @@ Install and `/reload` the same way as the map maker below. `/function skelesiege
 - LOBBY and DEAD players keep only Saturation and Regeneration I. Strength and absorption are removed and the Kazie timer is reset.
 
 ### Scavenging
+- **Kills**: every skeleton an ALIVE player kills counts (`skelesiege.kills`, a `minecraft.killed:minecraft.skeleton` stat; with natural spawning off, every skeleton is a soldier). At 50, the player rolls once and the count goes back to 0. The count is also reset whenever the player is set to ALIVE.
+  - 40% Crushed Pebbles, 25% Chipped Iron, 25% Broken Hilt, 10% nothing (`skelesiege:scavenge/roll`). Given straight to the inventory (dropped at their feet if full), with no sound.
 - An ALIVE player who breaks **white concrete powder** gets 1 Shiny Gold, straight into the inventory (dropped at their feet if full), with `block.anvil.place` at pitch 2.0.
 - Counted with the mined-block stat `skelesiege.mined_powder` and handed out by `skelesiege:tick`.
 - `data/minecraft/loot_table/blocks/white_concrete_powder.json` overrides vanilla so ALIVE players get no normal drop. Anyone else (and explosions or `destroy` fills) still gets vanilla drops.
@@ -368,7 +344,7 @@ Install and `/reload` the same way as the map maker below. `/function skelesiege
 - All items attack fast in the mainhand (attack speed 1024, so there's no cooldown and spam-clicking does full damage, like pre-1.9).
 - Every item can break `#skelesiege:can_destroy` and be placed on `#skelesiege:can_place_on`.
 - The tooltip hides attributes, enchantments, potion effects and the break/place block lists. The lore describes the item instead.
-- Not implemented yet: the stew's "Eat: Start Round", the Kazie Potion's AoE damage, the pickaxe's KB-Reflow beyond its attributes, and the walls' layers.
+- Not implemented yet: the stew's "Eat: Start Round", the Kazie Potion's AoE damage to anything but Skele Soldiers, the pickaxe's KB-Reflow beyond its attributes, and the walls' layers.
 
 ### Block lists
 - Three lists, edited as structures in `data/skelesiege/structure/lists/`:
