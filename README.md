@@ -170,38 +170,45 @@
         - THEN: (timing, effectors)
 
 ## Simplify
-- Arena Spawn
-    - invisible/invulnerable/marker armor stand w/o gravity
-    - banner placed on obsidian wherer armor stand is
-        - brown banner, white skull pattern, gray border pattern
-        - facing positive 'x' (towards rest of arena)
-        - banners a "no interact" block (ie on no_interact list)
-        - placed at same time as armor stand
-- Skele Soldier
-    - skeleton w/ 9 health and 1 attack damage
-    - unbreakable iron sword/helmet/chestplate (all set to +0 armor/damage)
-    - hide name of entity, increase player detection range to 100
-    - if splashed by kazie potion
-        - take 4 damage (insta-kill for skele soldier, may not be for future enemies)
-- Spawn Mechanics
-    - skele soldiers spawn at arena spawn (given conditions)
-        - must be "Round" state
-        - must be less than "15 + 5x" skele soldiers already in arena (x = number of ALIVE players, max of 35)
-        - 200ms spawning cooldown (i.e. 5 spawns per second max)
-    - skele soldiers teleported back to spawn
-        - when skele soldier is alive for 30 seconds
-        - per soldier timer reset upon teleportation
-- Scavenge
-    - per player kill counter
-    - roll for scavenged item for player per 50 kills
-        - 40% chance of giving player crushed pebbles
-        - 25% chance of giving player chipped iron
-        - 25% chance of giving player broken hilt
-        - 10% chance of giving player nothing
-    - count reset (per player) after player gets 50 kills
-- Gamerules
-    - disable mob drops and griefing (drops only come from intentional game design)
-    - disable mob spawning (spawns only come from intentional game design)
+- Erosion ticks
+    - goes off every 10 seconds in Round and Midgame states
+    - timer reset on entering Pregame state
+    - rotates between "regular" and "resist" tick (starting with regular)
+        - resist ticks include regular tick
+        - i.e. regular tick every 10 seconds, resist tick every 20 seconds (aligned)
+    - during regular tick
+        - apply typical erosion
+        - apply critical erosion
+    - during resist tick
+        - (apply regular tick- include logs/wool in 'typical' erosion this time)
+        - apply upper erosion
+        - apply environment erosion
+- Erosion types
+    - typical
+        - box around entity (~-1 ~-1 ~-1 to ~1 ~2 ~1)
+        - affects "can_destroy" blocks (excluding logs, wool)
+    - critical
+        - around entity head (~-1 ~1 ~-1 to ~1 ~1 ~1)
+        - affects "can_destroy" blocks (excluding logs, wool)
+    - upper
+        - above typical (~-1 ~3 ~-1 to ~1 [roof] ~1)
+        - affects all "can_destroy" blocks
+    - environment
+        - "axis" beams of entity head
+            - ~-1 ~1 ~ to ~1 ~1 ~
+            - ~ ~1 ~-1 to ~ ~1 ~1
+            - ~ ~-1 ~ to ~ ~2 ~
+        - affects certain "can_place_on" blocks
+    - (erosions applied to/at skele soldiers)
+- Special Erosions (unmentioned "can_destroy" blocks turned to air in 1 regular tick)
+    - Wall Progression: Polished Andesite -> Andesite -> Gravel -> Air
+    - Log Progression: Spruce Log -> Oak Log -> Birch Log -> Air
+    - Planks Progression: Spruce Planks -> Oak Planks -> Jungle Planks -> Air
+    - Wool Progression: Red Wool -> Gray Wool -> Black Wool -> Air
+    - Enviroment Erosions (these DO NOT end with air):
+        - Stone -> Cobblestone
+        - Grass -> Coarse Dirt
+        - Stone Bricks -> Cracked Stone Bricks
 
 ## Gameplay
 Install and `/reload` the same way as the map maker below. `/function skelesiege:help` lists every command.
@@ -240,7 +247,7 @@ Install and `/reload` the same way as the map maker below. `/function skelesiege
 | State | On entry | Length (default) | Ends |
 |---|---|---|---|
 | Lobby | Day. Every skeleton is killed. Everyone to LOBBY | - | `game/start` |
-| Pregame | Day. Everyone to ALIVE. `Gold` and `Round` set to 0. Title **Skele Siege** / *by NerfJohn* (5 s) and `block.anvil.use` (0.5) for everyone | 1-30 min or unlimited (unlimited) | Timer, or stew skip -> Round |
+| Pregame | Day. Everyone to ALIVE. `Gold` and `Round` set to 0. Erosion timer reset. Title **Skele Siege** / *by NerfJohn* (5 s) and `block.anvil.use` (0.5) for everyone | 1-30 min or unlimited (unlimited) | Timer, or stew skip -> Round |
 | Round | Time steps. `Players` recounted. Skele Soldiers spawn (only in this state). Title "Round x" (red, 3 s, x = `Round` + 1) and `entity.skeleton_horse.death` (0.75) for everyone | 1-30 min (5 min) | Timer only -> Midgame |
 | Midgame | Skele Soldiers already out stay. `entity.skeleton_horse.death` (0.75) for everyone. If anyone online is DEAD, one random ALIVE player gets a Membrance Flame. `Round` +1. Time steps | 1-30 min, unlimited or instant (1 min) | Timer, or stew skip -> Round. Instant starts the next Round straight away |
 
@@ -261,6 +268,27 @@ Install and `/reload` the same way as the map maker below. `/function skelesiege
 - **Return to spawn**: each soldier counts its time out (`skelesiege.life`). At 30 s it's teleported back to the arena spawn and the count restarts. `entity.enderman.teleport` (0.75) plays at the spawn for everyone nearby.
 - **Kazie Potion**: a soldier that gets the potion's hidden Hero of the Village marker (within about 4 blocks of the splash) loses the marker and takes 12 damage (4 in the game's 1:3 scale), which kills it. The kill goes to whoever threw a splash potion most recently (`skelesiege.threw`), so it counts for scavenging.
 - Every skeleton is killed when the game goes back to Lobby (Game Over or `game/stop`).
+
+### Erosion
+- Run by `skelesiege:erosion/tick`. A timer (`#erode skelesiege`) counts only in Round and Midgame and is reset when Pregame starts. Every 10 s it fires, alternating a **regular** and a **resist** tick (`#erode_tick`, 1 = regular), starting with regular: regular every 10 s, resist every 20 s.
+- Each tick erodes the blocks around every Skele Soldier, in boxes relative to its feet:
+
+| Erosion | Box | Blocks | Regular tick | Resist tick |
+|---|---|---|---|---|
+| Typical | `~-1 ~-1 ~-1` to `~1 ~2 ~1` | `#skelesiege:can_destroy` | logs and wool left alone | yes, logs and wool too |
+| Critical | `~-1 ~1 ~-1` to `~1 ~1 ~1` (head layer) | `#skelesiege:can_destroy`, logs and wool left alone | yes | yes |
+| Upper | `~-1 ~3 ~-1` to `~1 -48 ~1` (up to the roof) | `#skelesiege:can_destroy` | - | yes, skipped when the feet are above y -51 |
+| Environment | lines through the head: `~-1 ~1 ~` to `~1 ~1 ~`, `~ ~1 ~-1` to `~ ~1 ~1`, `~ ~-1 ~` to `~ ~2 ~` | stone, grass block, stone bricks | - | yes |
+
+- One erosion moves a block one step. Typical then critical run as separate passes, so head-level blocks (walls, planks) move two steps per tick:
+  - Walls: polished andesite -> andesite -> gravel -> air (gravel falls as normal).
+  - Logs: spruce -> oak -> birch -> air, keeping their direction.
+  - Planks: spruce -> oak -> jungle -> air.
+  - Wool: red -> gray -> black -> air.
+  - Any other `can_destroy` block -> air.
+  - Environment: stone -> cobblestone, grass block -> coarse dirt, stone bricks -> cracked stone bricks (never air).
+- Overlapping soldiers don't stack: within one pass a block moves at most one step, however many soldiers' boxes it's in. Typical and upper share one pass. Each pass marks every soldier's boxes first (a block with a next stage becomes a marker block, anything else becomes air), then turns the markers into their stage. Markers: magenta, lime, pink, cyan, purple and brown terracotta, stripped crimson and warped stems. They only exist inside the tick, but don't build with them in the arena (`gen_block_tags.py` refuses them in the block lists).
+- The roof is fixed at y -48 (the interior top under the ceiling).
 
 ### Sounds
 - All sounds are in the note block category (`record`), volume 1. Craft and mining sounds play at the player and are heard by everyone nearby (about 16 blocks). Revive sounds play to every player.
@@ -356,6 +384,7 @@ Install and `/reload` the same way as the map maker below. `/function skelesiege
   - `#skelesiege:can_destroy`: `can_destroy`.
   - `#skelesiege:can_place_on`: `#skelesiege:can_destroy` plus `can_place_on`.
   - `#skelesiege:map_allowed`: `#skelesiege:can_place_on` plus `no_interact`, air and cave air. Used by the map editor's block check.
+  - `#skelesiege:erosion_soft`: `can_destroy` without logs and wool. What erosion turns to air when logs and wool are left alone.
 
 ## Support: Map Maker
 Targets Minecraft Java 26.4+ (`pack.mcmeta` min_format 129). Copy or clone this folder into `<world>/datapacks/`, then `/reload`. Assumes a fresh world (library layout changed from the 8-block-mid version).

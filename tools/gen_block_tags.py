@@ -9,10 +9,12 @@ Writes  data/skelesiege/tags/block/can_destroy.json   (first list)
         data/skelesiege/tags/block/can_place_on.json  (#can_destroy + second list)
         data/skelesiege/tags/block/map_allowed.json   (#can_place_on + third list + air), used by
                                                      the map editor's block check
+        data/skelesiege/tags/block/erosion_soft.json  (first list minus logs and wool), what regular
+                                                     erosion turns to air
 
 Each structure's palette is the list: block states are ignored, air/structure_void are skipped.
 Wall-mounted variants (torch -> wall_torch, sign -> wall_sign, ...) are added automatically.
-A block in more than one list is an error.
+A block in more than one list, or an erosion marker block in any list, is an error.
 """
 
 import gzip, io, json, os, struct
@@ -92,7 +94,17 @@ for i, a in enumerate(names):
         if both:
             raise SystemExit(f"error: in both {a} and {b}: {', '.join(both)}")
 
+# Erosion markers (skelesiege:erosion/internal/mark): they must stay out of every list.
+MARKERS = {"minecraft:" + b for b in ("magenta_terracotta", "lime_terracotta", "pink_terracotta", "cyan_terracotta",
+                                      "purple_terracotta", "brown_terracotta", "stripped_crimson_stem",
+                                      "stripped_warped_stem")}
+for n in names:
+    used = sorted(MARKERS & set(lists[n]))
+    if used:
+        raise SystemExit(f"error: erosion marker blocks in {n}: {', '.join(used)}")
+
 write("can_destroy.json", variants(lists["can_destroy"]))
 write("can_place_on.json", ["#skelesiege:can_destroy"] + variants(lists["can_place_on"]))
 write("map_allowed.json", ["#skelesiege:can_place_on"] + variants(lists["no_interact"]) +
       ["minecraft:air", "minecraft:cave_air"])
+write("erosion_soft.json", [b for b in variants(lists["can_destroy"]) if not b.endswith(("_log", "_wool"))])

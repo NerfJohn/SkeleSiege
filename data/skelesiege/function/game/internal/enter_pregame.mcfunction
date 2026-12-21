@@ -1,4 +1,4 @@
-# Pregame: daylight, everyone formally to ALIVE, scores reset, title + sound, timer from timers.pregame.
+# Pregame: daylight, everyone formally to ALIVE, scores and erosion timer reset, title + sound, timer from timers.pregame.
 scoreboard players set #state skelesiege 1
 scoreboard players set #tod skelesiege 0
 time set 6000
@@ -6,6 +6,8 @@ scoreboard players reset * skelesiege.ate
 execute as @a run function skelesiege:player/internal/to_alive
 scoreboard players set Gold skelesiege.sidebar 0
 scoreboard players set Round skelesiege.sidebar 0
+scoreboard players set #erode skelesiege 0
+scoreboard players set #erode_tick skelesiege 0
 title @a times 0 100 20
 title @a subtitle {"text":"by NerfJohn","color":"gray","italic":true}
 title @a title {"text":"Skele Siege","color":"red","bold":true,"underlined":true}

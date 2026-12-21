@@ -7,6 +7,8 @@ execute as @a[scores={skelesiege.state=1,skelesiege.mined_powder=1..}] at @s run
 scoreboard players reset @a[scores={skelesiege.mined_powder=1..}] skelesiege.mined_powder
 # Skele Soldiers: Kazie hits, return to spawn after 30 s, spawning during Round.
 function skelesiege:enemy/tick
+# Erosion around Skele Soldiers every 10 s, Round and Midgame only.
+function skelesiege:erosion/tick
 # Scavenging: every 50 soldier kills, an ALIVE player rolls for a scavenged item (count reset when set to ALIVE).
 execute as @a[scores={skelesiege.state=1,skelesiege.kills=50..}] run function skelesiege:scavenge/roll
 # Effects (saturation, regeneration, strength, absorption, Kazie auto-drink) for every player.

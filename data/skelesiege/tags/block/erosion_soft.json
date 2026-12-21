@@ -1,0 +1,19 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:andesite",
+    "minecraft:dark_oak_slab",
+    "minecraft:dark_oak_stairs",
+    "minecraft:glowstone",
+    "minecraft:gravel",
+    "minecraft:jungle_planks",
+    "minecraft:oak_planks",
+    "minecraft:oak_sign",
+    "minecraft:oak_wall_sign",
+    "minecraft:polished_andesite",
+    "minecraft:soul_torch",
+    "minecraft:soul_wall_torch",
+    "minecraft:spruce_planks",
+    "minecraft:white_concrete_powder"
+  ]
+}
