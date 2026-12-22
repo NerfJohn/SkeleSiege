@@ -70,7 +70,8 @@
                 }
               ],
               "minecraft:enchantments": {
-                "minecraft:knockback": 1
+                "minecraft:knockback": 1,
+                "minecraft:unbreaking": 3
               },
               "minecraft:enchantment_glint_override": false
             },

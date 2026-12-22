@@ -9,7 +9,7 @@ execute if score #push_kills skelesiege >= #cap skelesiege run function skelesie
 # Normal countdown: 1 per tick, unless paused (the pause drains instead).
 execute if score #push_pause skelesiege matches ..0 run scoreboard players remove #push skelesiege 1
 execute if score #push_pause skelesiege matches 1.. run scoreboard players remove #push_pause skelesiege 1
-# Speedup (also while paused): a soldier 8+ blocks past the spawn's x takes 1/3 of the full timer per second (60 per tick).
-# The stand is at the block centre (x.5), so the box starts at block x + 8.3: a soldier (hitbox 0.6 wide) counts once its feet reach +8.
-execute at @e[type=armor_stand,tag=skelesiege_origin,limit=1] positioned ~7.8 -64 -6 if entity @e[type=skeleton,tag=skelesiege_soldier,dx=1000,dy=20,dz=12] run scoreboard players remove #push skelesiege 60
+# Speedup (also while paused): an enemy (soldier or midget) 8+ blocks past the spawn's x takes 1/3 of the full timer per second (60 per tick).
+# The stand is at the block centre (x.5), so the box starts at block x + 8.3: an enemy (hitbox 0.6 wide) counts once its feet reach +8.
+execute at @e[type=armor_stand,tag=skelesiege_origin,limit=1] positioned ~7.8 -64 -6 if entity @e[tag=skelesiege_enemy,dx=1000,dy=20,dz=12] run scoreboard players remove #push skelesiege 60
 execute if score #push skelesiege matches ..0 run function skelesiege:push/internal/fire

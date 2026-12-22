@@ -27,16 +27,20 @@ ITEMS = {
         "minecraft:attribute_modifiers": [TOOL_DAMAGE, FAST_ATTACK,
             {"type": "minecraft:knockback_resistance", "id": "skelesiege:kb_resist",
              "amount": 1.0, "operation": "add_value", "slot": "mainhand"}],
-        "minecraft:enchantments": {"minecraft:knockback": 1},
+        "minecraft:enchantments": {"minecraft:knockback": 1, "minecraft:unbreaking": 3},
         "minecraft:enchantment_glint_override": False,
     }, []),
     "sharp_axe": ("iron_axe", "Sharp Axe", TOOL,
                   ["N-block: Craft Potion", "Hold: +1 Dmg, STR-Rebuff"], True, {
         "minecraft:attribute_modifiers": [TOOL_DAMAGE, FAST_ATTACK],
+        "minecraft:enchantments": {"minecraft:unbreaking": 3},
+        "minecraft:enchantment_glint_override": False,
     }, []),
     "solid_shovel": ("iron_shovel", "Solid Shovel", TOOL,
                      ["N-block: Craft Wall III", "Hold: +1 Dmg"], True, {
         "minecraft:attribute_modifiers": [TOOL_DAMAGE, FAST_ATTACK],
+        "minecraft:enchantments": {"minecraft:unbreaking": 3},
+        "minecraft:enchantment_glint_override": False,
     }, []),
     "middling_stew": ("suspicious_stew", "Middling Stew", TOOL,
                       ["Eat: Start Round", "Hold: +1 Regen"], False, {

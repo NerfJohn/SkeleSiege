@@ -1,4 +1,5 @@
-# Runs every tick (from skelesiege:tick): joins, deaths, ALIVE count, game over check, state timer.
+# Runs every tick (from skelesiege:tick): team, joins, deaths, ALIVE count, game over check, state timer.
+team join skelesiege @a[team=!skelesiege]
 execute as @a unless score @s skelesiege.seen matches 1 run function skelesiege:game/internal/join
 execute as @a[scores={skelesiege.left=1..}] run function skelesiege:game/internal/join
 # @e only finds living players, so a death is handled once the player has respawned.

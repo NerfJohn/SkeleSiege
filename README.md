@@ -171,27 +171,29 @@
     - NOTE: fix relog issue for allowing sessioned games
 
 ## Simplify
-- Push mechanic
-    - moves spawn to the next available obsidian block (i.e. x+1)
-    - also moves banner with the armor stand/spawn
-    - replaces air and prev banner (within arena) with black glass at previous x-cord
-    - replaces can_destory blocks (within arena) with black terracotta (ie no_iteract block) at previous x-cord
-    - teleports players/entities within prev x-cord to new spawn location (to prevent suffocation)
-    - plays "wither.spawn" to all players
-    - silently cancel all effects if no obsidian to go to
-- Push Conditions
-    - "push" countdown timer
-        - triggers push mechanic upon hitting 0, then resets
-        - by default, counts down every 3 minutes
-        - only active during round state, reset by entering pregame or lobby state (value preserved across midgame state)
-    - timer slowed down by player kills
-        - collective player kill score
-        - pause countdown for 1 second per every collective [max cap of skele soldier] kills
-    - sped up by advancing enemies
-        - if enemy is 8 blocks past spawn's x-cord (e.g. spawn at x=0, trigger if enemy at x>=8)
-        - if condition is true, subtract 1/3 of the timer per second (i.e. if constant, push every 3 seconds)
-- Misc
-    - spawn location + pushed by blocks reset with map during lobby state
+- Fixes
+    - change relog heuristic to
+        - while not Lobby state
+            - if player was ALIVE and is now behind (smaller x cord) the spawn- TP to spawn
+            - if player was ALIVE and is in front (larger x cord) of spawn- nothing
+            - if player was DEAD- nothing
+            - if player is unknown- make them DEAD (same tp procedures)
+        - while in Lobby state
+            - tp to lobby
+    - Add Unbreaking III (no glint) to pick/axe/shovel
+    - Change erosion period to 20 seconds (i.e. from 10 seconds)
+    - Only trigger armor/potion/wall crafting if tool is undamaged (if damaged, treat as empty hand)
+    - prevent players from hitting each other (e.g. put all players on the same team w/o friendly fire)
+    - prevent players from pushing one another
+- Additions
+    - new enemy: Undead Midget
+        - Baby zombie, 15 health, +3 attack damage (both in base minecraft terms)
+        - skeleton skull on head, iron shovel w/ glint, iron boots w/ glint (unbreakable, +0 attack/armor/etc)
+        - same erosion, 30s teleport, kazie damage, etc mechanics as soldiers (no appreciable difference)
+    - new midget timer
+        - 3 minute countdown timer- runs during "round" state only
+        - reset on hitting 0 and at start of pregame
+        - spawns 3 undead midgets upon hitting 0
 
 ## Gameplay
 Install and `/reload` the same way as the map maker below. `/function skelesiege:help` lists every command.
@@ -221,7 +223,12 @@ Install and `/reload` the same way as the map maker below. `/function skelesiege
 | DEAD | spectator | a random ALIVE player, or the lobby point if there are none |
 | LOBBY | adventure | the lobby point (no teleport if it was never set) |
 
-- Joining: a player who joins for the first time, or comes back, goes to LOBBY while in the Lobby state and to DEAD while a game is running (no death title). Players online when the pack is installed or reloaded are left alone.
+- Joining: a player who joins for the first time, or comes back, goes to LOBBY while in the Lobby state. While a game is running:
+  - ALIVE in this game: stays ALIVE with their inventory. If they're behind the spawn (block x smaller than the spawn's) they're teleported to it, facing +x; otherwise nothing happens.
+  - DEAD in this game: stays DEAD, nothing happens.
+  - Unknown (never seen, or not in this game: Pregame clears every player's state, offline ones included): formally to DEAD (no death title).
+- Players online when the pack is installed or reloaded are left alone.
+- Every player is put on team `skelesiege` (friendly fire off, collision rule `pushOtherTeams`): players can't hurt or push each other, but still push and are pushed by mobs.
 
 ### Game states
 - Stored as `#state skelesiege`: 0 = Lobby, 1 = Pregame, 2 = Round, 3 = Midgame. `#timer skelesiege` is the ticks left (-1 = unlimited). Kept across `/reload`.
@@ -229,10 +236,10 @@ Install and `/reload` the same way as the map maker below. `/function skelesiege
 
 | State | On entry | Length (default) | Ends |
 |---|---|---|---|
-| Lobby | Day. Every skeleton is killed. Push timer reset. Everyone to LOBBY | - | `game/start` |
-| Pregame | Day. Everyone to ALIVE. `Gold` and `Round` set to 0. Erosion and push timers reset. Title **Skele Siege** / *by NerfJohn* (5 s) and `block.anvil.use` (0.5) for everyone | 1-30 min or unlimited (unlimited) | Timer, or stew skip -> Round |
-| Round | Time steps. `Players` recounted. Skele Soldiers spawn and the push timer counts (only in this state). Title "Round x" (red, 3 s, x = `Round` + 1) and `entity.skeleton_horse.death` (0.75) for everyone | 1-30 min (5 min) | Timer only -> Midgame |
-| Midgame | Skele Soldiers already out stay. `entity.skeleton_horse.death` (0.75) for everyone. If anyone online is DEAD, one random ALIVE player gets a Membrance Flame. `Round` +1. Time steps | 1-30 min, unlimited or instant (1 min) | Timer, or stew skip -> Round. Instant starts the next Round straight away |
+| Lobby | Day. Every skeleton and zombie is killed. Push and midget timers reset. Everyone to LOBBY | - | `game/start` |
+| Pregame | Day. Everyone to ALIVE. `Gold` and `Round` set to 0. Erosion, push and midget timers reset. Title **Skele Siege** / *by NerfJohn* (5 s) and `block.anvil.use` (0.5) for everyone | 1-30 min or unlimited (unlimited) | Timer, or stew skip -> Round |
+| Round | Time steps. `Players` recounted. Skele Soldiers spawn and the push and midget timers count (only in this state). Title "Round x" (red, 3 s, x = `Round` + 1) and `entity.skeleton_horse.death` (0.75) for everyone | 1-30 min (5 min) | Timer only -> Midgame |
+| Midgame | Enemies already out stay. `entity.skeleton_horse.death` (0.75) for everyone. If anyone online is DEAD, one random ALIVE player gets a Membrance Flame. `Round` +1. Time steps | 1-30 min, unlimited or instant (1 min) | Timer, or stew skip -> Round. Instant starts the next Round straight away |
 
 - **Warnings** (Pregame and Midgame): at 60, 30 and 10 seconds left, everyone hears `entity.chicken.death` and sees "Round begins in x seconds" (red) in the action bar for 5 s.
 - **Stew skip** (Pregame and Midgame): eating a Middling Stew marks that ALIVE player. When every online ALIVE player has eaten one this state, it ends at once. Detected by advancement `skelesiege:game/stew_eaten` (`consume_item` trigger).
@@ -247,8 +254,8 @@ Install and `/reload` the same way as the map maker below. `/function skelesiege
 
 ### Spawn push
 - Run by `skelesiege:push/tick`. A countdown (`#push skelesiege`, ticks, full = `#push_max` = 3600, 3 min) counts only in Round, keeps its value through Midgame, and is reset to full by Pregame and Lobby. At 0 it pushes the spawn and starts again from full.
-- **Slowdown**: every skeleton a player kills in Round counts (`skelesiege.push_kills`, summed into `#push_kills`). Each time the players reach the soldier cap (15 + 5 per ALIVE player, 35 at most) together, that many kills are used up for 1 s (20 ticks) of pause (`#push_pause`). While paused, the normal 1-per-tick countdown stops.
-- **Speedup**: while any Skele Soldier's feet are 8 or more blocks past the spawn's x (spawn at x=0: soldier at x >= 8), the countdown also loses 60 per tick (1/3 of the full timer per second, so a push about every 3 s). This applies during a pause too.
+- **Slowdown**: every enemy (skeleton or zombie) a player kills in Round counts (`skelesiege.push_kills`, summed into `#push_kills`). Each time the players reach the soldier cap (15 + 5 per ALIVE player, 35 at most) together, that many kills are used up for 1 s (20 ticks) of pause (`#push_pause`). While paused, the normal 1-per-tick countdown stops.
+- **Speedup**: while any enemy's (Skele Soldier or Undead Midget) feet are 8 or more blocks past the spawn's x (spawn at x=0: enemy at x >= 8), the countdown also loses 60 per tick (1/3 of the full timer per second, so a push about every 3 s). This applies during a pause too.
 - **Push** (`push/internal/advance`): the next obsidian at x+1 continuing the path (same y/z, or one of y±1 / z±1), inside the interior and before the end wall. If several qualify, one is picked at random. If none does, nothing happens (the timer still restarts).
   - The origin stand moves onto it, with the banner. A `#skelesiege:can_destroy` block just above the new banner becomes air.
   - The old column's interior (y -63..-48, z -4..4): the old banner and air become black stained glass, `#skelesiege:can_destroy` blocks become black terracotta. Everything else (obsidian, place-on and no-interact blocks) is left. Both new blocks are `no_interact`.
@@ -259,13 +266,20 @@ Install and `/reload` the same way as the map maker below. `/function skelesiege
 - Skeletons tagged `skelesiege_soldier`: 9 health, 1 attack damage, follow range 100 (they find players up to 100 blocks away), no name shown. They never despawn.
 - They carry an unbreakable iron sword, helmet and chestplate with no attribute modifiers (+0 damage, +0 armor). With a sword they fight in melee, and the helmet stops them burning in daylight. They drop nothing.
 - **Spawning** (`skelesiege:enemy/tick`): during Round only, one at a time at the arena spawn (facing +x), at most one every 4 ticks (5 per second), while there are fewer than 15 + 5 per ALIVE player (35 at most).
-- **Return to spawn**: each soldier counts its time out (`skelesiege.life`). At 30 s it's teleported back to the arena spawn and the count restarts. `entity.enderman.teleport` (0.75) plays at the spawn for everyone nearby.
-- **Kazie Potion**: a soldier that gets the potion's hidden Hero of the Village marker (within about 4 blocks of the splash) loses the marker and takes 12 damage (4 in the game's 1:3 scale), which kills it. The kill goes to whoever threw a splash potion most recently (`skelesiege.threw`), so it counts for scavenging.
-- Every skeleton is killed when the game goes back to Lobby (Game Over or `game/stop`).
+- All enemies (Skele Soldiers and Undead Midgets) are tagged `skelesiege_enemy` and share the return to spawn, Kazie damage and erosion below.
+- **Return to spawn**: each enemy counts its time out (`skelesiege.life`). At 30 s it's teleported back to the arena spawn and the count restarts. `entity.enderman.teleport` (0.75) plays at the spawn for everyone nearby.
+- **Kazie Potion**: an enemy that gets the potion's hidden Hero of the Village marker (within about 4 blocks of the splash) loses the marker and takes 12 damage (4 in the game's 1:3 scale), which kills it. The kill goes to whoever threw a splash potion most recently (`skelesiege.threw`), so it counts for scavenging.
+- Every skeleton and zombie is killed when the game goes back to Lobby (Game Over or `game/stop`).
+
+### Undead Midgets
+- Baby zombies tagged `skelesiege_enemy` and `skelesiege_midget`: 15 health, 3 attack damage, follow range 100, no name shown, never despawn. No reinforcements, no picking up items, no door breaking.
+- They wear a skeleton skull (which also stops them burning in daylight) and iron boots, and hold an iron shovel. The boots and shovel glint, are unbreakable and have no attribute modifiers. They drop nothing.
+- They don't count towards the Skele Soldier cap. Otherwise they behave like soldiers: return to spawn, Kazie damage, erosion, push speedup, and their kills count for scavenging and the push slowdown (`skelesiege.zkills`, a `minecraft.killed:minecraft.zombie` stat, added to both counts every tick).
+- **Spawning** (`enemy/internal/midget_timer`): a countdown (`#midget skelesiege`, ticks, full = `#midget_max` = 3600, 3 min) counts only in Round, keeps its value through Midgame, and is reset to full by Pregame and Lobby. At 0 it starts again from full and, unless an Undead Midget is still out, 3 spawn at the arena spawn (facing +x) and everyone hears `entity.elder_guardian.curse` (0.5).
 
 ### Erosion
-- Run by `skelesiege:erosion/tick`. A timer (`#erode skelesiege`) counts only in Round and Midgame and is reset when Pregame starts. Every 10 s it fires, alternating a **regular** and a **resist** tick (`#erode_tick`, 1 = regular), starting with regular: regular every 10 s, resist every 20 s.
-- Each tick erodes the blocks around every Skele Soldier, in boxes relative to its feet:
+- Run by `skelesiege:erosion/tick`. A timer (`#erode skelesiege`) counts only in Round and Midgame and is reset when Pregame starts. Every 20 s it fires, alternating a **regular** and a **resist** tick (`#erode_tick`, 1 = regular), starting with regular: regular every 20 s, resist every 40 s.
+- Each tick, a random third of the enemies (rounded up: 1 enemy -> 1, 4 -> 2, 35 -> 12) is picked and tagged `skelesiege_eroder` (`erosion/internal/pick`). Only they erode, in boxes relative to their feet:
 
 | Erosion | Box | Blocks | Regular tick | Resist tick |
 |---|---|---|---|---|
@@ -281,7 +295,7 @@ Install and `/reload` the same way as the map maker below. `/function skelesiege
   - Wool: red -> gray -> black -> air.
   - Any other `can_destroy` block -> air.
   - Environment: stone -> cobblestone, grass block -> coarse dirt, stone bricks -> cracked stone bricks (never air).
-- Overlapping soldiers don't stack: within one pass a block moves at most one step, however many soldiers' boxes it's in. Typical and upper share one pass. Each pass marks every soldier's boxes first (a block with a next stage becomes a marker block, anything else becomes air), then turns the markers into their stage. Markers: magenta, lime, pink, cyan, purple and brown terracotta, stripped crimson and warped stems. They only exist inside the tick, but don't build with them in the arena (`gen_block_tags.py` refuses them in the block lists).
+- Overlapping eroders don't stack: within one pass a block moves at most one step, however many eroders' boxes it's in. Typical and upper share one pass. Each pass marks every eroder's boxes first (a block with a next stage becomes a marker block, anything else becomes air), then turns the markers into their stage. Markers: magenta, lime, pink, cyan, purple and brown terracotta, stripped crimson and warped stems. They only exist inside the tick, but don't build with them in the arena (`gen_block_tags.py` refuses them in the block lists).
 - The roof is fixed at y -48 (the interior top under the ceiling).
 
 ### Sounds
@@ -309,7 +323,7 @@ Install and `/reload` the same way as the map maker below. `/function skelesiege
 - LOBBY and DEAD players keep only Saturation and Regeneration I. Strength and absorption are removed and the Kazie timer is reset.
 
 ### Scavenging
-- **Kills**: every skeleton an ALIVE player kills counts (`skelesiege.kills`, a `minecraft.killed:minecraft.skeleton` stat; with natural spawning off, every skeleton is a soldier). At 50, the player rolls once and the count goes back to 0. The count is also reset whenever the player is set to ALIVE.
+- **Kills**: every enemy an ALIVE player kills counts (`skelesiege.kills`, a `minecraft.killed:minecraft.skeleton` stat, plus zombie kills from `skelesiege.zkills`; with natural spawning off, every skeleton or zombie is an enemy). At 50, the player rolls once and the count goes back to 0. The count is also reset whenever the player is set to ALIVE.
   - 40% Crushed Pebbles, 25% Chipped Iron, 25% Broken Hilt, 10% nothing (`skelesiege:scavenge/roll`). Given straight to the inventory (dropped at their feet if full), with no sound.
 - An ALIVE player who breaks **white concrete powder** gets 1 Shiny Gold, straight into the inventory (dropped at their feet if full), with `block.anvil.place` at pitch 2.0.
 - Counted with the mined-block stat `skelesiege.mined_powder` and handed out by `skelesiege:tick`.
@@ -339,6 +353,7 @@ Install and `/reload` the same way as the map maker below. `/function skelesiege
 | Sharp Axe | 5 `Gold` | 4 Kazie Potion | `block.brewing_stand.brew` (1.5) |
 | Solid Shovel | 5 `Gold` | 32 Wall III | `ui.stonecutter.take_result` (0.75) |
 
+- A tool craft only happens with an undamaged tool. A damaged one is treated as an empty hand: nothing is crafted, and the refill repairs it (click again to craft).
 - A tool craft with less than 5 `Gold` plays `block.fire.extinguish` (0.5) and tells the player "Requires 5 Gold to craft". The kit refill still runs.
 
 ### Items
@@ -362,11 +377,11 @@ Install and `/reload` the same way as the map maker below. `/function skelesiege
 | `dim_torch` | Dim Torch (red) | soul torch | |
 | `membrance_flame` | Membrance Flame (light purple) | fire charge | Lights fire as normal; see Scavenging |
 
-- Tools are iron with vanilla durability (251 uses) and +2 attack in mainhand (3 total; the lore's "+1 Dmg" is in the game's 1:3 scale).
+- Tools are iron with vanilla durability (251 uses) and Unbreaking III (no glint, hidden in the tooltip) and +2 attack in mainhand (3 total; the lore's "+1 Dmg" is in the game's 1:3 scale).
 - All items attack fast in the mainhand (attack speed 1024, so there's no cooldown and spam-clicking does full damage, like pre-1.9).
 - Every item can break `#skelesiege:can_destroy` and be placed on `#skelesiege:can_place_on`.
 - The tooltip hides attributes, enchantments, potion effects and the break/place block lists. The lore describes the item instead.
-- Not implemented yet: the stew's "Eat: Start Round", the Kazie Potion's AoE damage to anything but Skele Soldiers, the pickaxe's KB-Reflow beyond its attributes, and the walls' layers.
+- Not implemented yet: the stew's "Eat: Start Round", the Kazie Potion's AoE damage to anything but enemies, the pickaxe's KB-Reflow beyond its attributes, and the walls' layers.
 
 ### Block lists
 - Three lists, edited as structures in `data/skelesiege/structure/lists/`:

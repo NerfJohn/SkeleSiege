@@ -29,7 +29,7 @@ gamerule mob_drops false
 gamerule mob_griefing false
 gamerule spawn_mobs false
 gamerule spawn_monsters false
-# Skele Soldiers (skelesiege:enemy/tick): lifetime in ticks (back to spawn at 600), kills per player (scavenge roll at 50),
+# Enemies (Skele Soldiers and Undead Midgets, tag skelesiege_enemy; skelesiege:enemy/tick): lifetime in ticks (back to spawn at 600), skeleton kills per player (scavenge roll at 50),
 # and splash potions thrown (the latest thrower gets kill credit for Kazie damage).
 scoreboard objectives add skelesiege.life dummy
 scoreboard objectives add skelesiege.kills minecraft.killed:minecraft.skeleton
@@ -37,8 +37,18 @@ scoreboard objectives add skelesiege.threw minecraft.used:minecraft.splash_potio
 # Spawn push (skelesiege:push/tick): kills since the last tick (summed into #push_kills), the countdown (#push, ticks,
 # full = #push_max = 3 min) and pause credit (#push_pause, ticks). Kept across /reload.
 scoreboard objectives add skelesiege.push_kills minecraft.killed:minecraft.skeleton
+# Undead Midget (zombie) kills, added to both counts above every tick (skelesiege:enemy/internal/zombie_kills).
+scoreboard objectives add skelesiege.zkills minecraft.killed:minecraft.zombie
 scoreboard players set #push_max skelesiege 3600
 execute unless score #push skelesiege matches -2147483648.. run function skelesiege:push/internal/reset
+# Undead Midgets (skelesiege:enemy/internal/midget_timer): countdown in ticks (#midget, full = #midget_max = 3 min), Round only.
+scoreboard players set #midget_max skelesiege 3600
+execute unless score #midget skelesiege matches -2147483648.. run scoreboard players operation #midget skelesiege = #midget_max skelesiege
+# Every player is on one team: no hitting each other, no pushing each other (mobs still push and are pushed).
+team add skelesiege
+team modify skelesiege friendlyFire false
+team modify skelesiege collisionRule pushOtherTeams
+team join skelesiege @a
 # Game state machine (skelesiege:game/*). #state: 0 = Lobby, 1 = Pregame, 2 = Round, 3 = Midgame.
 # #timer: ticks left in the state (-1 = unlimited). #tod: time of day step (0 day, 1 night, 2 sunrise).
 execute unless score #state skelesiege matches 0.. run scoreboard players set #state skelesiege 0
